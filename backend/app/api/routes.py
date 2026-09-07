@@ -43,6 +43,7 @@ from app.api.notification_routes import router as _notification_router
 from app.api.audit_routes import router as _audit_router
 from app.api.analytics_routes import router as _analytics_router
 from app.api.framework_routes import router as _framework_router
+from app.api.search_routes import router as _search_router
 
 router.include_router(_project_router)
 router.include_router(_document_router)
@@ -54,3 +55,4 @@ router.include_router(_notification_router)
 router.include_router(_audit_router)
 router.include_router(_analytics_router)
 router.include_router(_framework_router)
+router.include_router(_search_router)

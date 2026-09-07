@@ -359,6 +359,12 @@ export const api = {
     return res.data;
   },
 
+  // ── Cross-Project Search ─────────────────────────────
+  search: async (query, type = 'all', limit = 20, offset = 0) => {
+    const res = await client.get('/search', { params: { q: query, type, limit, offset } });
+    return res.data;
+  },
+
   // ── Remediation Task Status ────────────────────────────
   updateTaskStatus: async (projectId, taskId, status) => {
     const res = await client.put(`/projects/${projectId}/tasks/${taskId}/status`, { status });
