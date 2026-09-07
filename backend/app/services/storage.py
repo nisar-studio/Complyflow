@@ -218,6 +218,12 @@ class StorageInterface(ABC):
         pass
 
     @abstractmethod
+    async def save_verification_run_with_supersession(self, project_id: str, result: Dict[str, Any]) -> str:
+        """Atomically create a new verification run and supersede prior approval requests.
+        All operations in one transaction. Returns run_id."""
+        pass
+
+    @abstractmethod
     async def get_latest_verification(self, project_id: str) -> Optional[Dict[str, Any]]:
         """Get the most recent verification run snapshot."""
         pass
@@ -439,6 +445,52 @@ class StorageInterface(ABC):
     @abstractmethod
     async def mark_all_notifications_read(self, user_id: str, project_id: Optional[str] = None) -> int:
         """Mark all unread notifications as read. Returns count of updated notifications."""
+        pass
+
+    # ── Approval Workflow ─────────────────────────────────────
+
+    @abstractmethod
+    async def save_approval_request(self, project_id: str, run_id: str, request_data: Dict[str, Any]) -> None:
+        """Save or update the current approval request for a verification run."""
+        pass
+
+    @abstractmethod
+    async def get_approval_request(self, project_id: str, run_id: str) -> Optional[Dict[str, Any]]:
+        """Get the current approval request for a specific verification run."""
+        pass
+
+    @abstractmethod
+    async def get_latest_approval_request(self, project_id: str) -> Optional[Dict[str, Any]]:
+        """Get the approval request for the latest verification run."""
+        pass
+
+    @abstractmethod
+    async def list_approval_requests(self, project_id: str, run_id: Optional[str] = None, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+        """List approval requests for a project, optionally filtered by run_id."""
+        pass
+
+    @abstractmethod
+    async def append_approval_decision(self, project_id: str, run_id: str, decision_data: Dict[str, Any]) -> str:
+        """Append an immutable decision record. Returns decision_id."""
+        pass
+
+    @abstractmethod
+    async def list_approval_decisions(self, project_id: str, run_id: Optional[str] = None, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+        """List immutable approval decision history."""
+        pass
+
+    @abstractmethod
+    async def supersede_approvals(self, project_id: str, exclude_run_id: str) -> int:
+        """Mark all active (PENDING/APPROVED) approval requests for prior runs as SUPERSEDED.
+        Returns count of superseded requests."""
+        pass
+
+    @abstractmethod
+    async def transition_approval(self, project_id: str, run_id: str,
+                                   request_data: Dict[str, Any],
+                                   decision_data: Dict[str, Any]) -> str:
+        """Atomically update approval_requests and append approval_decisions.
+        Both operations in one transaction. Returns decision_id."""
         pass
 
 
@@ -830,6 +882,40 @@ class SQLiteStorageService(StorageInterface):
             await db.execute("CREATE INDEX IF NOT EXISTS idx_dv_proj_doc ON document_versions (project_id, doc_id)")
             await db.execute("CREATE INDEX IF NOT EXISTS idx_dv_proj_doc_ver ON document_versions (project_id, doc_id, version_number)")
             await db.execute("CREATE INDEX IF NOT EXISTS idx_dv_expires ON document_versions (project_id, doc_id, expires_at) WHERE expires_at IS NOT NULL")
+
+            # ── 18. Approval Requests (Mutable Current State) ──
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS approval_requests (
+                    project_id TEXT NOT NULL,
+                    run_id TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    reason TEXT DEFAULT '',
+                    submitted_by TEXT NOT NULL,
+                    submitted_at TEXT NOT NULL,
+                    decision_by TEXT DEFAULT NULL,
+                    decision_at TEXT DEFAULT NULL,
+                    PRIMARY KEY (project_id, run_id)
+                );
+            """)
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_appr_proj ON approval_requests (project_id)")
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_appr_status ON approval_requests (project_id, status)")
+
+            # ── 19. Approval Decisions (Immutable Audit Log) ──
+            await db.execute("""
+                CREATE TABLE IF NOT EXISTS approval_decisions (
+                    decision_id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    run_id TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    actor_id TEXT NOT NULL,
+                    actor_role TEXT NOT NULL,
+                    reason TEXT DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    data_json TEXT DEFAULT '{}'
+                );
+            """)
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_apprd_proj_run ON approval_decisions (project_id, run_id)")
+            await db.execute("CREATE INDEX IF NOT EXISTS idx_apprd_proj_time ON approval_decisions (project_id, created_at)")
 
             # Seed default demo user for local-first testing / development only
             app_env = os.environ.get("APP_ENV", "development").lower()
@@ -1594,6 +1680,103 @@ class SQLiteStorageService(StorageInterface):
                     f"Cannot overwrite immutable verification snapshot '{run_id}' "
                     f"for project '{project_id}'."
                 ) from exc
+        return run_id
+
+    async def save_verification_run_with_supersession(self, project_id: str, result: Dict[str, Any]) -> str:
+        """Atomically create a new verification run and supersede prior approval requests.
+        All operations in one transaction. Returns run_id."""
+        await self._init_db()
+        timestamp = result.get("timestamp") or self._now()
+        result["timestamp"] = timestamp
+        now = self._now()
+
+        async with self._connect() as db:
+            try:
+                # 1. Determine run number and ID
+                db.row_factory = aiosqlite.Row
+                async with db.execute(
+                    "SELECT MAX(run_number) as max_num FROM verification_runs WHERE project_id = ?",
+                    (project_id,),
+                ) as cursor:
+                    row = await cursor.fetchone()
+                    max_num = row["max_num"] if row and row["max_num"] is not None else 0
+                    next_run_number = max_num + 1
+
+                run_number = result.get("run_number") or next_run_number
+                run_id = result.get("run_id") or f"run_{run_number}"
+                result["run_id"] = run_id
+                result["run_number"] = run_number
+                result["project_id"] = project_id
+
+                # 2. Insert verification run
+                await db.execute(
+                    """
+                    INSERT INTO verification_runs (project_id, run_id, run_number, timestamp, data_json)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (project_id, run_id, run_number, timestamp, json.dumps(result)),
+                )
+
+                # 3. Find prior PENDING/APPROVED approval requests to supersede
+                db.row_factory = aiosqlite.Row
+                cursor = await db.execute(
+                    """
+                    SELECT run_id FROM approval_requests
+                    WHERE project_id = ?
+                      AND run_id != ?
+                      AND status IN ('PENDING', 'APPROVED')
+                    """,
+                    (project_id, run_id),
+                )
+                rows = await cursor.fetchall()
+                superseded_run_ids = [row[0] for row in rows]
+
+                # 4. Update status to SUPERSEDED
+                if superseded_run_ids:
+                    await db.execute(
+                        """
+                        UPDATE approval_requests
+                        SET status = 'SUPERSEDED', decision_at = ?
+                        WHERE project_id = ?
+                          AND run_id != ?
+                          AND status IN ('PENDING', 'APPROVED')
+                        """,
+                        (now, project_id, run_id),
+                    )
+
+                    # 5. Append SUPERSEDED decisions
+                    for sup_run_id in superseded_run_ids:
+                        decision_id = f"apprd_{uuid.uuid4().hex[:12]}"
+                        await db.execute(
+                            """
+                            INSERT INTO approval_decisions
+                                (decision_id, project_id, run_id, action, actor_id, actor_role, reason, created_at, data_json)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                decision_id,
+                                project_id,
+                                sup_run_id,
+                                "SUPERSEDED",
+                                "SYSTEM",
+                                "SYSTEM",
+                                f"New verification run {run_id} created",
+                                now,
+                                "{}",
+                            ),
+                        )
+
+                # 6. Commit ALL atomically
+                await db.commit()
+            except sqlite3.IntegrityError as exc:
+                await db.rollback()
+                raise ValueError(
+                    f"Cannot overwrite immutable verification snapshot '{run_id}' "
+                    f"for project '{project_id}'."
+                ) from exc
+            except Exception:
+                await db.rollback()
+                raise
         return run_id
 
     async def get_verification_run(self, project_id: str, run_id: str) -> Optional[Dict[str, Any]]:
@@ -2450,6 +2633,263 @@ class SQLiteStorageService(StorageInterface):
                 )
                 await db.commit()
                 return res.rowcount
+
+    # ── Approval Workflow ─────────────────────────────────────
+
+    async def save_approval_request(self, project_id: str, run_id: str, request_data: Dict[str, Any]) -> None:
+        await self._init_db()
+        now = self._now()
+        async with self._connect() as db:
+            await db.execute(
+                """
+                INSERT INTO approval_requests
+                    (project_id, run_id, status, reason, submitted_by, submitted_at, decision_by, decision_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(project_id, run_id) DO UPDATE SET
+                    status = excluded.status,
+                    reason = excluded.reason,
+                    submitted_by = excluded.submitted_by,
+                    submitted_at = excluded.submitted_at,
+                    decision_by = excluded.decision_by,
+                    decision_at = excluded.decision_at
+                """,
+                (
+                    project_id,
+                    run_id,
+                    request_data.get("status", "PENDING"),
+                    request_data.get("reason", ""),
+                    request_data.get("submitted_by", ""),
+                    request_data.get("submitted_at", now),
+                    request_data.get("decision_by"),
+                    request_data.get("decision_at"),
+                ),
+            )
+            await db.commit()
+
+    async def get_approval_request(self, project_id: str, run_id: str) -> Optional[Dict[str, Any]]:
+        await self._init_db()
+        async with self._connect() as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                "SELECT * FROM approval_requests WHERE project_id = ? AND run_id = ?",
+                (project_id, run_id),
+            ) as cursor:
+                row = await cursor.fetchone()
+                return dict(row) if row else None
+
+    async def get_latest_approval_request(self, project_id: str) -> Optional[Dict[str, Any]]:
+        await self._init_db()
+        async with self._connect() as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                """
+                SELECT ar.* FROM approval_requests ar
+                JOIN verification_runs vr ON ar.project_id = vr.project_id AND ar.run_id = vr.run_id
+                WHERE ar.project_id = ?
+                ORDER BY vr.run_number DESC
+                LIMIT 1
+                """,
+                (project_id,),
+            ) as cursor:
+                row = await cursor.fetchone()
+                return dict(row) if row else None
+
+    async def list_approval_requests(self, project_id: str, run_id: Optional[str] = None, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+        await self._init_db()
+        conditions = ["project_id = ?"]
+        params: List[Any] = [project_id]
+        if run_id:
+            conditions.append("run_id = ?")
+            params.append(run_id)
+        where = " AND ".join(conditions)
+        params.extend([limit, offset])
+        async with self._connect() as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                f"SELECT * FROM approval_requests WHERE {where} ORDER BY submitted_at DESC LIMIT ? OFFSET ?",
+                params,
+            ) as cursor:
+                rows = await cursor.fetchall()
+                return [dict(r) for r in rows]
+
+    async def append_approval_decision(self, project_id: str, run_id: str, decision_data: Dict[str, Any]) -> str:
+        """Append an immutable decision record. Returns decision_id."""
+        await self._init_db()
+        decision_id = decision_data.get("decision_id") or f"apprd_{uuid.uuid4().hex[:12]}"
+        now = self._now()
+        decision_data["decision_id"] = decision_id
+        data_json = json.dumps(decision_data.get("data_json", {})) if isinstance(decision_data.get("data_json"), dict) else decision_data.get("data_json", "{}")
+        async with self._connect() as db:
+            await db.execute(
+                """
+                INSERT INTO approval_decisions
+                    (decision_id, project_id, run_id, action, actor_id, actor_role, reason, created_at, data_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    decision_id,
+                    project_id,
+                    run_id,
+                    decision_data.get("action", ""),
+                    decision_data.get("actor_id", ""),
+                    decision_data.get("actor_role", ""),
+                    decision_data.get("reason", ""),
+                    decision_data.get("created_at", now),
+                    data_json,
+                ),
+            )
+            await db.commit()
+        return decision_id
+
+    async def list_approval_decisions(self, project_id: str, run_id: Optional[str] = None, limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+        await self._init_db()
+        conditions = ["project_id = ?"]
+        params: List[Any] = [project_id]
+        if run_id:
+            conditions.append("run_id = ?")
+            params.append(run_id)
+        where = " AND ".join(conditions)
+        params.extend([limit, offset])
+        async with self._connect() as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                f"SELECT * FROM approval_decisions WHERE {where} ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                params,
+            ) as cursor:
+                rows = await cursor.fetchall()
+                results = []
+                for r in rows:
+                    d = dict(r)
+                    data_json = d.pop("data_json", "{}")
+                    try:
+                        d["data"] = json.loads(data_json) if data_json else {}
+                    except Exception:
+                        d["data"] = {}
+                    results.append(d)
+                return results
+
+    async def supersede_approvals(self, project_id: str, exclude_run_id: str) -> int:
+        """Mark all active (PENDING/APPROVED) approval requests for prior runs as SUPERSEDED.
+        Atomically appends SUPERSEDED decisions for each superseded request."""
+        await self._init_db()
+        now = self._now()
+        async with self._connect() as db:
+            # 1. Find which requests will be superseded
+            cursor = await db.execute(
+                """
+                SELECT run_id FROM approval_requests
+                WHERE project_id = ?
+                  AND run_id != ?
+                  AND status IN ('PENDING', 'APPROVED')
+                """,
+                (project_id, exclude_run_id),
+            )
+            rows = await cursor.fetchall()
+            superseded_run_ids = [row[0] for row in rows]
+
+            if not superseded_run_ids:
+                return 0
+
+            # 2. Update status to SUPERSEDED
+            await db.execute(
+                """
+                UPDATE approval_requests
+                SET status = 'SUPERSEDED', decision_at = ?
+                WHERE project_id = ?
+                  AND run_id != ?
+                  AND status IN ('PENDING', 'APPROVED')
+                """,
+                (now, project_id, exclude_run_id),
+            )
+
+            # 3. Append SUPERSEDED decisions atomically
+            for run_id in superseded_run_ids:
+                decision_id = f"apprd_{uuid.uuid4().hex[:12]}"
+                await db.execute(
+                    """
+                    INSERT INTO approval_decisions
+                        (decision_id, project_id, run_id, action, actor_id, actor_role, reason, created_at, data_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        decision_id,
+                        project_id,
+                        run_id,
+                        "SUPERSEDED",
+                        "SYSTEM",
+                        "SYSTEM",
+                        f"New verification run {exclude_run_id} created",
+                        now,
+                        "{}",
+                    ),
+                )
+
+            # 4. Commit both atomically
+            await db.commit()
+            return len(superseded_run_ids)
+
+    async def transition_approval(self, project_id: str, run_id: str,
+                                   request_data: Dict[str, Any],
+                                   decision_data: Dict[str, Any]) -> str:
+        """Atomically update approval_requests and append approval_decisions.
+        Both operations in one transaction. Returns decision_id."""
+        await self._init_db()
+        now = self._now()
+        decision_id = decision_data.get("decision_id") or f"apprd_{uuid.uuid4().hex[:12]}"
+        data_json = json.dumps(decision_data.get("data_json", {})) if isinstance(decision_data.get("data_json"), dict) else decision_data.get("data_json", "{}")
+        async with self._connect() as db:
+            try:
+                # 1. Update approval_requests (current state)
+                await db.execute(
+                    """
+                    INSERT INTO approval_requests
+                        (project_id, run_id, status, reason, submitted_by, submitted_at, decision_by, decision_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(project_id, run_id) DO UPDATE SET
+                        status = excluded.status,
+                        reason = excluded.reason,
+                        submitted_by = excluded.submitted_by,
+                        submitted_at = excluded.submitted_at,
+                        decision_by = excluded.decision_by,
+                        decision_at = excluded.decision_at
+                    """,
+                    (
+                        project_id,
+                        run_id,
+                        request_data.get("status", "PENDING"),
+                        request_data.get("reason", ""),
+                        request_data.get("submitted_by", ""),
+                        request_data.get("submitted_at", now),
+                        request_data.get("decision_by"),
+                        request_data.get("decision_at"),
+                    ),
+                )
+                # 2. Append immutable decision record
+                await db.execute(
+                    """
+                    INSERT INTO approval_decisions
+                        (decision_id, project_id, run_id, action, actor_id, actor_role, reason, created_at, data_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        decision_id,
+                        project_id,
+                        run_id,
+                        decision_data.get("action", ""),
+                        decision_data.get("actor_id", ""),
+                        decision_data.get("actor_role", ""),
+                        decision_data.get("reason", ""),
+                        decision_data.get("created_at", now),
+                        data_json,
+                    ),
+                )
+                # 3. Commit both atomically
+                await db.commit()
+            except Exception:
+                # If either operation fails, rollback both
+                await db.rollback()
+                raise
+        return decision_id
 
     # ── Frameworks & Framework Requirements ──────────────────
 

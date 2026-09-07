@@ -16,6 +16,8 @@ Route modules:
   audit_routes       — Audit event timeline
   analytics_routes   — Project and portfolio analytics
   framework_routes   — Compliance framework management
+  search_routes      — Cross-project search
+  approval_routes    — Approval workflow
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ from app.api.audit_routes import router as _audit_router
 from app.api.analytics_routes import router as _analytics_router
 from app.api.framework_routes import router as _framework_router
 from app.api.search_routes import router as _search_router
+from app.api.approval_routes import router as _approval_router
 
 router.include_router(_project_router)
 router.include_router(_document_router)
@@ -56,3 +59,4 @@ router.include_router(_audit_router)
 router.include_router(_analytics_router)
 router.include_router(_framework_router)
 router.include_router(_search_router)
+router.include_router(_approval_router)

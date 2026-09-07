@@ -436,6 +436,39 @@ export const api = {
     const res = await client.get('/analytics/portfolio');
     return res.data;
   },
+
+  // ── Approval Workflow ─────────────────────────────────
+  submitApproval: async (projectId, runId) => {
+    const res = await client.post(`/projects/${projectId}/approvals`, { run_id: runId });
+    return res.data;
+  },
+
+  approveApproval: async (projectId, runId, reason = '') => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/approve`, { reason });
+    return res.data;
+  },
+
+  rejectApproval: async (projectId, runId, reason) => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/reject`, { reason });
+    return res.data;
+  },
+
+  withdrawApproval: async (projectId, runId) => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/withdraw`);
+    return res.data;
+  },
+
+  listApprovals: async (projectId, runId = null) => {
+    const params = {};
+    if (runId) params.run_id = runId;
+    const res = await client.get(`/projects/${projectId}/approvals`, { params });
+    return res.data;
+  },
+
+  getCurrentApproval: async (projectId) => {
+    const res = await client.get(`/projects/${projectId}/approvals/current`);
+    return res.data;
+  },
 };
 
 

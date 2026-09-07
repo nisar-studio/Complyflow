@@ -45,6 +45,7 @@ _MIGRATION_MODULES: List[str] = [
     "app.migrations.003_notifications",
     "app.migrations.004_document_versions",
     "app.migrations.005_evidence_expiration",
+    "app.migrations.006_approval_workflow",
 ]
 
 

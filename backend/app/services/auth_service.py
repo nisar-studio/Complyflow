@@ -82,6 +82,10 @@ ROLE_PERMISSIONS: Dict[str, Set[str]] = {
         "frameworks:manage",
         "frameworks:view",
         "frameworks:apply",
+        "approval:view",
+        "approval:submit",
+        "approval:decide",
+        "approval:withdraw",
     },
     Role.AUDITOR.value: {
         "project:edit",
@@ -103,6 +107,10 @@ ROLE_PERMISSIONS: Dict[str, Set[str]] = {
         "frameworks:import",
         "frameworks:apply",
         "frameworks:view",
+        "approval:view",
+        "approval:submit",
+        "approval:decide",
+        "approval:withdraw",
     },
     Role.REVIEWER.value: {
         "project:view",
@@ -112,12 +120,17 @@ ROLE_PERMISSIONS: Dict[str, Set[str]] = {
         "reports:export",
         "audit:view",
         "frameworks:view",
+        "approval:view",
+        "approval:submit",
+        "approval:decide",
+        "approval:withdraw",
     },
     Role.VIEWER.value: {
         "project:view",
         "reports:export",
         "audit:view",
         "frameworks:view",
+        "approval:view",
     },
 }
 

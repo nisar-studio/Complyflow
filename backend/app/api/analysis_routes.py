@@ -391,7 +391,7 @@ async def _run_analysis_task(
             "summary": f"Initial compliance analysis completed. Score: {score}% with {len(gaps)} gap(s) identified.",
             "executive_summary": executive_summary,
         }
-        await storage.save_verification_run(project_id, initial_snapshot)
+        await storage.save_verification_run_with_supersession(project_id, initial_snapshot)
 
 
         await record_audit_event(
@@ -564,7 +564,8 @@ async def _run_verification_task(
             "executive_summary": executive_summary,
         }
 
-        run_id = await storage.save_verification_run(project_id, verification_snapshot)
+        # Atomically create verification run + supersede prior approval requests
+        run_id = await storage.save_verification_run_with_supersession(project_id, verification_snapshot)
 
         await storage.save_matches(project_id, matches)
 
