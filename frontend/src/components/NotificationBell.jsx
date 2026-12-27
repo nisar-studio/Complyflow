@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Bell, Check, CheckCheck, X } from "lucide-react";
+import { Bell, Check, X } from "lucide-react";
 import api from "../api/client";
 
 export default function NotificationBell({ projectId, className = "" }) {
@@ -31,7 +31,7 @@ export default function NotificationBell({ projectId, className = "" }) {
 
   useEffect(() => {
     fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 30000); // poll every 30s
+    const interval = setInterval(fetchUnreadCount, 30000);
     return () => clearInterval(interval);
   }, [fetchUnreadCount]);
 
@@ -80,12 +80,12 @@ export default function NotificationBell({ projectId, className = "" }) {
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-slate-400 hover:text-white transition-colors"
+        className="relative p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
         title="Notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold px-1">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold px-1 shadow-sm">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -94,21 +94,21 @@ export default function NotificationBell({ projectId, className = "" }) {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 w-80 max-h-96 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl z-50 overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
-              <h3 className="text-sm font-bold text-white">Notifications</h3>
+          <div className="absolute right-0 top-full mt-2 w-80 max-h-96 bg-white border border-slate-200 rounded-xl shadow-elevated z-50 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+              <h3 className="text-sm font-display font-bold text-slate-900">Notifications</h3>
               <div className="flex items-center gap-2">
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-[10px] text-brand-400 hover:text-brand-300 font-mono"
+                    className="text-[11px] text-brand-600 hover:text-brand-700 font-semibold"
                   >
                     Mark all read
                   </button>
                 )}
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-slate-400 hover:text-white"
+                  className="text-slate-400 hover:text-slate-700"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -128,31 +128,31 @@ export default function NotificationBell({ projectId, className = "" }) {
                 notifications.map((notif) => (
                   <div
                     key={notif.notification_id}
-                    className={`px-4 py-3 border-b border-slate-800/50 transition-colors ${
-                      notif.is_read ? "bg-transparent" : "bg-slate-800/30"
+                    className={`px-4 py-3 border-b border-slate-100 last:border-0 transition-colors ${
+                      notif.is_read ? "bg-white" : "bg-brand-50/40"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-white">
+                          <span className="text-xs font-semibold text-slate-900">
                             {notif.title}
                           </span>
                           {!notif.is_read && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-400 flex-shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-600 flex-shrink-0" />
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                        <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2">
                           {notif.message}
                         </p>
-                        <span className="text-[10px] text-slate-600 font-mono mt-1 block">
+                        <span className="text-[10px] text-slate-400 font-mono mt-1 block">
                           {formatTime(notif.created_at)}
                         </span>
                       </div>
                       {!notif.is_read && (
                         <button
                           onClick={() => handleMarkRead(notif.notification_id)}
-                          className="text-slate-500 hover:text-brand-400 flex-shrink-0 mt-0.5"
+                          className="text-slate-400 hover:text-brand-600 flex-shrink-0 mt-0.5"
                           title="Mark as read"
                         >
                           <Check className="w-3.5 h-3.5" />

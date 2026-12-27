@@ -56,7 +56,7 @@ describe('ComplianceScore', () => {
         conflictCount={0}
       />
     );
-    expect(container.querySelector('.bg-slate-900\\/70')).toBeInTheDocument();
+    expect(screen.getByText('Compliance Status')).toBeInTheDocument();
     expect(screen.getByText(/0 of 0 requirements/)).toBeInTheDocument();
   });
 

@@ -6,11 +6,11 @@ import {
 import api from '../api/client';
 
 const STATUS_CONFIG = {
-  PENDING: { color: 'yellow', icon: Clock, label: 'Pending Approval', bg: 'bg-yellow-500/10 border-yellow-500/30', text: 'text-yellow-400', badge: 'bg-yellow-500/20 text-yellow-300' },
-  APPROVED: { color: 'emerald', icon: CheckCircle2, label: 'Approved', bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300' },
-  REJECTED: { color: 'red', icon: XCircle, label: 'Rejected', bg: 'bg-red-500/10 border-red-500/30', text: 'text-red-400', badge: 'bg-red-500/20 text-red-300' },
-  WITHDRAWN: { color: 'slate', icon: RotateCcw, label: 'Withdrawn', bg: 'bg-slate-500/10 border-slate-500/30', text: 'text-slate-400', badge: 'bg-slate-500/20 text-slate-300' },
-  SUPERSEDED: { color: 'blue', icon: AlertTriangle, label: 'Superseded', bg: 'bg-blue-500/10 border-blue-500/30', text: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-300' },
+  PENDING: { color: 'amber', icon: Clock, label: 'Pending Approval', bg: 'bg-amber-50 border-amber-200', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-800 border border-amber-200' },
+  APPROVED: { color: 'emerald', icon: CheckCircle2, label: 'Approved', bg: 'bg-emerald-50 border-emerald-200', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200' },
+  REJECTED: { color: 'red', icon: XCircle, label: 'Rejected', bg: 'bg-red-50 border-red-200', text: 'text-red-800', badge: 'bg-red-100 text-red-800 border border-red-200' },
+  WITHDRAWN: { color: 'slate', icon: RotateCcw, label: 'Withdrawn', bg: 'bg-slate-50 border-slate-200', text: 'text-slate-700', badge: 'bg-slate-100 text-slate-700 border border-slate-200' },
+  SUPERSEDED: { color: 'sky', icon: AlertTriangle, label: 'Superseded', bg: 'bg-sky-50 border-sky-200', text: 'text-sky-800', badge: 'bg-sky-100 text-sky-800 border border-sky-200' },
 };
 
 function StatusBadge({ status }) {
@@ -18,7 +18,7 @@ function StatusBadge({ status }) {
   if (!config) return <span className="text-xs text-slate-500">Unknown</span>;
   const Icon = config.icon;
   return (
-    <span className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${config.badge}`}>
+    <span className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${config.badge}`}>
       <Icon className="w-3.5 h-3.5" />
       <span>{config.label}</span>
     </span>
@@ -138,9 +138,9 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
 
   if (loading) {
     return (
-      <div className="p-6 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center space-x-3">
-        <Loader2 className="w-5 h-5 animate-spin text-brand-400" />
-        <span className="text-sm text-slate-400">Loading approval status...</span>
+      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-card flex items-center justify-center space-x-3">
+        <Loader2 className="w-5 h-5 animate-spin text-brand-600" />
+        <span className="text-sm text-slate-600">Loading approval status...</span>
       </div>
     );
   }
@@ -163,15 +163,17 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
   return (
     <div className="space-y-4">
       {/* Current Approval Status */}
-      <div className={`p-5 rounded-xl border ${hasApproval && STATUS_CONFIG[status] ? STATUS_CONFIG[status].bg : 'bg-slate-900 border-slate-800'}`}>
+      <div className={`p-5 rounded-2xl border shadow-card ${hasApproval && STATUS_CONFIG[status] ? STATUS_CONFIG[status].bg : 'bg-white border-slate-200'}`}>
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center space-x-2">
-            <ShieldCheck className="w-5 h-5 text-brand-400" />
-            <h3 className="text-sm font-bold text-white">Approval Status</h3>
+          <div className="flex items-center space-x-2.5">
+            <div className="p-1.5 rounded-lg bg-white/80 border border-slate-200">
+              <ShieldCheck className="w-4 h-4 text-brand-600" />
+            </div>
+            <h3 className="text-sm font-display font-bold text-slate-900">Approval Status</h3>
           </div>
           {hasApproval && <StatusBadge status={status} />}
           {!hasApproval && (
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-700/50 text-slate-400">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
               <Clock className="w-3.5 h-3.5" />
               <span>No Approval</span>
             </span>
@@ -179,40 +181,40 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
         </div>
 
         {hasRuns && (
-          <div className="text-xs text-slate-400 mb-3">
-            Verification Run: <span className="font-mono text-slate-300">{latestRunId}</span>
-            {latestRunNumber && <span className="ml-1">(#{latestRunNumber})</span>}
+          <div className="text-xs text-slate-600 mb-3">
+            Verification Run: <span className="font-mono font-semibold text-slate-900">{latestRunId}</span>
+            {latestRunNumber && <span className="ml-1 text-slate-500">(#{latestRunNumber})</span>}
           </div>
         )}
 
         {!hasRuns && (
-          <p className="text-xs text-slate-400">No verification runs available.</p>
+          <p className="text-xs text-slate-500">No verification runs available.</p>
         )}
 
         {hasApproval && (
           <div className="space-y-1.5 text-xs">
-            <div className="flex items-center space-x-2 text-slate-400">
-              <User className="w-3.5 h-3.5" />
-              <span>Submitted by: <span className="text-slate-300">{approval.submitted_by}</span></span>
-              <span className="text-slate-600">•</span>
-              <Calendar className="w-3.5 h-3.5" />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+              <User className="w-3.5 h-3.5 text-slate-500" />
+              <span>Submitted by: <span className="font-semibold text-slate-900">{approval.submitted_by}</span></span>
+              <span className="text-slate-300">•</span>
+              <Calendar className="w-3.5 h-3.5 text-slate-500" />
               <span>{formatTime(approval.submitted_at)}</span>
             </div>
             {approval.decision_by && (
-              <div className="flex items-center space-x-2 text-slate-400">
-                <User className="w-3.5 h-3.5" />
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+                <User className="w-3.5 h-3.5 text-slate-500" />
                 <span>
                   {status === 'APPROVED' ? 'Approved' : status === 'REJECTED' ? 'Rejected' : 'Decided'} by:{' '}
-                  <span className="text-slate-300">{approval.decision_by}</span>
+                  <span className="font-semibold text-slate-900">{approval.decision_by}</span>
                 </span>
-                <span className="text-slate-600">•</span>
-                <Calendar className="w-3.5 h-3.5" />
+                <span className="text-slate-300">•</span>
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
                 <span>{formatTime(approval.decision_at)}</span>
               </div>
             )}
             {approval.reason && (
-              <div className="mt-2 p-2 rounded-lg bg-slate-800/50 text-slate-300">
-                <span className="text-xs font-semibold text-slate-400">Reason: </span>
+              <div className="mt-2.5 p-2.5 rounded-lg bg-white/80 border border-slate-200 text-slate-700">
+                <span className="text-xs font-semibold text-slate-500">Reason: </span>
                 {approval.reason}
               </div>
             )}
@@ -220,24 +222,22 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
         )}
 
         {!hasApproval && hasRuns && (
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             No approval submitted for current verification run.
           </p>
         )}
-
-
       </div>
 
       {/* Error/Success Messages */}
       {error && (
-        <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-300 flex items-center space-x-2">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center space-x-2">
+          <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
       {success && (
-        <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300 flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>{success}</span>
         </div>
       )}
@@ -248,7 +248,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
           <button
             onClick={handleSubmit}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             {actionLoading === 'submit' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Submit for Approval</span>
@@ -259,7 +259,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
           <button
             onClick={handleSubmit}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             {actionLoading === 'submit' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Re-submit for Approval</span>
@@ -270,7 +270,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
           <button
             onClick={handleApprove}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             {actionLoading === 'approve' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
             <span>Approve</span>
@@ -281,7 +281,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
           <button
             onClick={() => setShowRejectForm(true)}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             <XCircle className="w-3.5 h-3.5" />
             <span>Reject</span>
@@ -292,7 +292,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
           <button
             onClick={handleWithdraw}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-all flex items-center space-x-2 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             {actionLoading === 'withdraw' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
             <span>Withdraw</span>
@@ -302,30 +302,30 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
 
       {/* Reject Form */}
       {showRejectForm && (
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-          <label className="block text-xs font-semibold text-slate-300">
-            Rejection Reason <span className="text-red-400">*</span>
-            <span className="text-slate-500 ml-1">(min 10 characters)</span>
+        <div className="p-4 rounded-xl bg-white border border-red-200 shadow-card space-y-3">
+          <label className="block text-xs font-semibold text-slate-800">
+            Rejection Reason <span className="text-red-600">*</span>
+            <span className="text-slate-500 font-normal ml-1">(min 10 characters)</span>
           </label>
           <textarea
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/50 focus:border-red-500 resize-none"
+            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 resize-none"
             placeholder="Explain why this approval request is being rejected..."
           />
           <div className="flex items-center space-x-2">
             <button
               onClick={handleReject}
               disabled={rejectReason.trim().length < 10 || actionLoading}
-              className="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white disabled:opacity-50 transition-all"
+              className="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 transition-all"
             >
               {actionLoading === 'reject' ? <Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1" /> : null}
               Confirm Rejection
             </button>
             <button
               onClick={() => { setShowRejectForm(false); setRejectReason(''); }}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800 transition-all"
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-all"
             >
               Cancel
             </button>
@@ -336,7 +336,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
       {/* History Toggle */}
       <button
         onClick={() => setShowHistory(!showHistory)}
-        className="flex items-center space-x-2 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+        className="flex items-center space-x-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
       >
         {showHistory ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         <span>Approval History</span>
@@ -344,19 +344,19 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
 
       {/* History Panel */}
       {showHistory && history && (
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
-          <h4 className="text-xs font-bold text-slate-300">Decision History</h4>
+        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-card space-y-3">
+          <h4 className="text-xs font-bold text-slate-900">Decision History</h4>
           {history.decisions && history.decisions.length > 0 ? (
             <div className="space-y-2">
               {history.decisions.map((d) => (
-                <div key={d.decision_id} className="flex items-start space-x-3 p-2 rounded-lg bg-slate-800/50">
+                <div key={d.decision_id} className="flex items-start space-x-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
                   <StatusBadge status={d.action === 'SUBMITTED' ? 'PENDING' : d.action === 'APPROVED' ? 'APPROVED' : d.action === 'REJECTED' ? 'REJECTED' : d.action === 'WITHDRAWN' ? 'WITHDRAWN' : 'SUPERSEDED'} />
-                  <div className="text-xs text-slate-400 flex-1">
-                    <span className="text-slate-300">{d.actor_id}</span>
-                    <span className="mx-1">•</span>
+                  <div className="text-xs text-slate-600 flex-1">
+                    <span className="font-semibold text-slate-900">{d.actor_id}</span>
+                    <span className="mx-1.5 text-slate-300">•</span>
                     <span>{formatTime(d.created_at)}</span>
                     {d.reason && (
-                      <span className="block mt-1 text-slate-500 italic">{d.reason}</span>
+                      <span className="block mt-1 text-slate-600 italic">{d.reason}</span>
                     )}
                   </div>
                 </div>

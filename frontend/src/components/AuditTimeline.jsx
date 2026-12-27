@@ -110,14 +110,14 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
     switch (actorType) {
       case 'AUDITOR':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
             <UserCheck className="w-3 h-3" />
             <span>AUDITOR</span>
           </span>
         );
       case 'AI_AGENT':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/30">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
             <Bot className="w-3 h-3" />
             <span>AI AGENT</span>
           </span>
@@ -125,7 +125,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
       case 'SYSTEM':
       default:
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
             <Shield className="w-3 h-3" />
             <span>SYSTEM</span>
           </span>
@@ -137,14 +137,14 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
     switch (severity) {
       case 'ERROR':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/10 text-red-400 border border-red-500/30">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
             <XCircle className="w-3 h-3" />
             <span>ERROR</span>
           </span>
         );
       case 'WARNING':
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
             <AlertTriangle className="w-3 h-3" />
             <span>WARNING</span>
           </span>
@@ -152,7 +152,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
       case 'INFO':
       default:
         return (
-          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800/80 text-slate-400 border border-slate-700/60">
+          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
             <Info className="w-3 h-3" />
             <span>INFO</span>
           </span>
@@ -161,41 +161,41 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
   };
 
   const getEventIcon = (eventType, severity) => {
-    if (severity === 'ERROR') return <XCircle className="w-4 h-4 text-red-400" />;
-    if (severity === 'WARNING') return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+    if (severity === 'ERROR') return <XCircle className="w-4 h-4 text-red-600" />;
+    if (severity === 'WARNING') return <AlertTriangle className="w-4 h-4 text-amber-600" />;
 
     switch (eventType) {
       case 'PROJECT_CREATED':
-        return <Shield className="w-4 h-4 text-brand-400" />;
+        return <Shield className="w-4 h-4 text-brand-600" />;
       case 'DOCUMENT_UPLOADED':
-        return <FileText className="w-4 h-4 text-blue-400" />;
+        return <FileText className="w-4 h-4 text-sky-600" />;
       case 'DOCUMENT_DELETED':
-        return <FileText className="w-4 h-4 text-slate-400" />;
+        return <FileText className="w-4 h-4 text-slate-500" />;
       case 'ANALYSIS_STARTED':
       case 'VERIFICATION_STARTED':
-        return <RefreshCw className="w-4 h-4 text-brand-400 animate-spin" />;
+        return <RefreshCw className="w-4 h-4 text-brand-600 animate-spin" />;
       case 'ANALYSIS_COMPLETED':
       case 'VERIFICATION_COMPLETED':
-        return <CheckCircle2 className="w-4 h-4 text-emerald-400" />;
+        return <CheckCircle2 className="w-4 h-4 text-emerald-600" />;
       case 'REQUIREMENT_CONFLICT_DETECTED':
-        return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+        return <AlertTriangle className="w-4 h-4 text-violet-600" />;
       case 'REQUIREMENT_GAP_DETECTED':
-        return <AlertCircle className="w-4 h-4 text-amber-400" />;
+        return <AlertCircle className="w-4 h-4 text-amber-600" />;
       case 'REMEDIATION_TASK_CREATED':
-        return <Layers className="w-4 h-4 text-purple-400" />;
+        return <Layers className="w-4 h-4 text-violet-600" />;
       case 'REMEDIATION_UPLOAD_CREATED':
-        return <UploadCloud className="w-4 h-4 text-emerald-400" />;
+        return <UploadCloud className="w-4 h-4 text-emerald-600" />;
       case 'AUDITOR_OVERRIDE_CREATED':
       case 'AUDITOR_OVERRIDE_UPDATED':
       case 'AUDITOR_OVERRIDE_REVOKED':
-        return <UserCheck className="w-4 h-4 text-emerald-400" />;
+        return <UserCheck className="w-4 h-4 text-sky-600" />;
       case 'AUDITOR_NOTE_CREATED':
       case 'AUDITOR_NOTE_DELETED':
-        return <FileText className="w-4 h-4 text-indigo-400" />;
+        return <FileText className="w-4 h-4 text-sky-600" />;
       case 'REPORT_EXPORTED':
-        return <FileSpreadsheet className="w-4 h-4 text-brand-400" />;
+        return <FileSpreadsheet className="w-4 h-4 text-brand-600" />;
       default:
-        return <Clock className="w-4 h-4 text-slate-400" />;
+        return <Clock className="w-4 h-4 text-slate-500" />;
     }
   };
 
@@ -221,20 +221,20 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-card space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-brand-500/10 border border-brand-500/30 text-brand-400">
-              <Clock className="w-6 h-6" />
+            <div className="p-2.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-700">
+              <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center space-x-2">
+              <h2 className="text-lg font-display font-bold text-slate-900 flex flex-wrap items-center gap-2">
                 <span>Enterprise Audit Activity Log</span>
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 font-semibold">
                   Append-Only
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Immutable, chronological provenance trail of all agent analyses, auditor overrides, document actions, and reports.
               </p>
             </div>
@@ -243,7 +243,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
           <div className="flex items-center space-x-2">
             <button
               onClick={() => fetchEvents(0, false)}
-              className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center space-x-1.5 transition-colors border border-slate-700"
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center space-x-1.5 transition-colors border border-slate-200 shadow-sm"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -252,16 +252,16 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="pt-4 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           {/* Search Box */}
           <div className="relative col-span-1 sm:col-span-2">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search summary, req ID, run ID..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors"
+              className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 transition-colors"
             />
           </div>
 
@@ -270,7 +270,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
             <select
               value={selectedEventType}
               onChange={(e) => setSelectedEventType(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
             >
               <option value="">All Event Types</option>
               <option value="PROJECT_CREATED">PROJECT_CREATED</option>
@@ -301,7 +301,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
             <select
               value={selectedActorType}
               onChange={(e) => setSelectedActorType(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
             >
               <option value="">All Actors</option>
               <option value="AUDITOR">Auditor (Human)</option>
@@ -315,7 +315,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
             <select
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
-              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500"
+              className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20"
             >
               <option value="">All Severities</option>
               <option value="INFO">INFO</option>
@@ -327,7 +327,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
               <button
                 onClick={handleResetFilters}
                 title="Reset all filters"
-                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors border border-slate-200"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -338,14 +338,14 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
 
       {/* Timeline Stream */}
       {loading ? (
-        <div className="p-12 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
-          <RefreshCw className="w-6 h-6 animate-spin text-brand-400 mx-auto" />
-          <p className="text-xs text-slate-400">Loading audit activity trail...</p>
+        <div className="p-12 rounded-2xl bg-white border border-slate-200 shadow-card text-center space-y-3">
+          <RefreshCw className="w-6 h-6 animate-spin text-brand-600 mx-auto" />
+          <p className="text-xs text-slate-500">Loading audit activity trail...</p>
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
-          <Clock className="w-8 h-8 text-slate-600 mx-auto" />
-          <h3 className="text-sm font-semibold text-slate-300">No Audit Events Found</h3>
+        <div className="p-12 rounded-2xl bg-white border border-slate-200 shadow-card text-center space-y-3">
+          <Clock className="w-8 h-8 text-slate-400 mx-auto" />
+          <h3 className="text-sm font-semibold text-slate-900">No Audit Events Found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             {hasActiveFilters
               ? 'No events match your selected filters. Try resetting the filters.'
@@ -354,7 +354,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700"
+              className="px-3.5 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700"
             >
               Reset Filters
             </button>
@@ -362,12 +362,12 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-400 px-1">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
             <span>Showing {filteredEvents.length} of {total} recorded audit events</span>
             <span className="font-mono text-[11px] text-slate-500">Ordered newest first</span>
           </div>
 
-          <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-800">
+          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
             {filteredEvents.map((evt) => {
               const isExpanded = expandedEventIds.has(evt.event_id);
               const metaKeys = evt.metadata ? Object.keys(evt.metadata) : [];
@@ -376,10 +376,10 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
               return (
                 <div
                   key={evt.event_id}
-                  className="relative group bg-slate-900/90 hover:bg-slate-900 border border-slate-800/90 hover:border-slate-700/80 rounded-2xl p-4 transition-all shadow-sm"
+                  className="relative group bg-white hover:border-slate-300 border border-slate-200 rounded-2xl p-4 transition-all shadow-card hover:shadow-card-hover"
                 >
                   {/* Timeline node icon */}
-                  <div className="absolute -left-[27px] top-4.5 w-6 h-6 rounded-full bg-slate-950 border border-slate-700 flex items-center justify-center shadow">
+                  <div className="absolute -left-[30px] top-4 w-7 h-7 rounded-full bg-white border border-slate-300 flex items-center justify-center shadow-sm">
                     {getEventIcon(evt.event_type, evt.severity)}
                   </div>
 
@@ -388,19 +388,19 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {getActorBadge(evt.actor_type)}
-                        <span className="font-mono text-xs font-bold text-slate-200 tracking-wide">
+                        <span className="font-mono text-xs font-bold text-slate-900 tracking-wide">
                           {evt.event_type}
                         </span>
                         {getSeverityBadge(evt.severity)}
                       </div>
 
-                      <div className="flex items-center space-x-2 text-xs text-slate-400">
+                      <div className="flex items-center space-x-2 text-xs text-slate-500">
                         <span className="font-mono text-[11px]">{formatDate(evt.timestamp)}</span>
                       </div>
                     </div>
 
                     {/* Summary text */}
-                    <p className="text-xs text-slate-200 leading-relaxed font-medium">
+                    <p className="text-xs text-slate-700 leading-relaxed font-medium">
                       {evt.summary}
                     </p>
 
@@ -410,7 +410,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         {evt.requirement_id && (
                           <button
                             onClick={() => onNavigateTab && onNavigateTab('results')}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-800/90 hover:bg-brand-600/20 text-brand-300 hover:text-brand-200 border border-slate-700/80 text-[11px] transition-colors"
+                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-[11px] font-medium transition-colors"
                             title="Jump to requirement"
                           >
                             <span>Req: {evt.requirement_id}</span>
@@ -421,7 +421,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         {evt.run_id && (
                           <button
                             onClick={() => onNavigateTab && onNavigateTab('history')}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-800/90 hover:bg-brand-600/20 text-indigo-300 hover:text-indigo-200 border border-slate-700/80 text-[11px] transition-colors"
+                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-medium transition-colors"
                             title="Jump to verification history"
                           >
                             <span>Run: {evt.run_id}</span>
@@ -432,7 +432,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         {evt.task_id && (
                           <button
                             onClick={() => onNavigateTab && onNavigateTab('remediation')}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-800/90 hover:bg-brand-600/20 text-purple-300 hover:text-purple-200 border border-slate-700/80 text-[11px] transition-colors"
+                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-medium transition-colors"
                             title="Jump to remediation tasks"
                           >
                             <span>Task: {evt.task_id}</span>
@@ -443,7 +443,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         {evt.document_id && (
                           <button
                             onClick={() => onNavigateTab && onNavigateTab('documents')}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-800/90 hover:bg-brand-600/20 text-sky-300 hover:text-sky-200 border border-slate-700/80 text-[11px] transition-colors"
+                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-medium transition-colors"
                             title="Jump to document viewer"
                           >
                             <span>Doc: {evt.document_id}</span>
@@ -452,7 +452,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         )}
 
                         {evt.upload_id && (
-                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-700/60 text-[11px]">
+                          <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200 text-[11px]">
                             <span>Upload: {evt.upload_id.slice(0, 8)}</span>
                           </span>
                         )}
@@ -461,10 +461,10 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
 
                     {/* Metadata Accordion Toggle */}
                     {hasMetadata && (
-                      <div className="pt-2">
+                      <div className="pt-1">
                         <button
                           onClick={() => toggleExpand(evt.event_id)}
-                          className="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-colors"
+                          className="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-600 hover:text-brand-700 transition-colors"
                         >
                           {isExpanded ? (
                             <ChevronDown className="w-3.5 h-3.5" />
@@ -475,9 +475,9 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                         </button>
 
                         {isExpanded && (
-                          <div className="mt-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
+                          <div className="mt-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2.5">
                             {evt.description && (
-                              <p className="text-slate-300 leading-relaxed font-sans pb-2 border-b border-slate-800/80">
+                              <p className="text-slate-700 leading-relaxed font-sans pb-2 border-b border-slate-200">
                                 {evt.description}
                               </p>
                             )}
@@ -488,12 +488,12 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                               </span>
                               <button
                                 onClick={() => handleCopy(evt.event_id, JSON.stringify(evt, null, 2))}
-                                className="flex items-center space-x-1 text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+                                className="flex items-center space-x-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 transition-colors"
                               >
                                 {copiedId === evt.event_id ? (
                                   <>
-                                    <Check className="w-3 h-3 text-emerald-400" />
-                                    <span className="text-emerald-400">Copied</span>
+                                    <Check className="w-3 h-3 text-emerald-600" />
+                                    <span className="text-emerald-700">Copied</span>
                                   </>
                                 ) : (
                                   <>
@@ -504,7 +504,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
                               </button>
                             </div>
 
-                            <pre className="text-[11px] font-mono text-slate-300 bg-slate-900/80 p-2.5 rounded-lg overflow-x-auto border border-slate-800/80">
+                            <pre className="text-[11px] font-mono text-slate-800 bg-white p-3 rounded-lg overflow-x-auto border border-slate-200">
                               {JSON.stringify(evt.metadata || {}, null, 2)}
                             </pre>
                           </div>
@@ -523,7 +523,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
               <button
                 onClick={() => fetchEvents(offset + limit, true)}
                 disabled={loadingMore}
-                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors disabled:opacity-50 inline-flex items-center space-x-2 border border-slate-700"
+                className="px-5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors disabled:opacity-50 inline-flex items-center space-x-2 border border-slate-200 shadow-sm"
               >
                 {loadingMore && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 <span>Load More ({total - events.length} remaining)</span>

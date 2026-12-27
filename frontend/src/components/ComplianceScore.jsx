@@ -1,12 +1,12 @@
 import React from 'react';
-import { ShieldCheck, AlertCircle, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { AlertCircle, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 
-export default function ComplianceScore({ 
-  score, 
-  overallStatus, 
-  satisfiedCount, 
-  totalCount, 
-  missingCount, 
+export default function ComplianceScore({
+  score,
+  overallStatus,
+  satisfiedCount,
+  totalCount,
+  missingCount,
   conflictCount,
   aiScore = null,
   adjustedScore = null,
@@ -16,22 +16,21 @@ export default function ComplianceScore({
   const isReady = overallStatus === 'READY' || displayScore === 100;
 
   return (
-    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
+    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Gauge / Score Badge */}
         <div className="flex items-center space-x-6">
-          <div className="relative w-28 h-28 flex items-center justify-center">
-            {/* SVG Ring */}
+          <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
             <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
               <path
-                className="text-slate-800"
+                className="text-slate-100"
                 strokeWidth="3.5"
                 stroke="currentColor"
                 fill="none"
                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
               />
               <path
-                className={isReady ? 'text-emerald-500' : 'text-amber-500'}
+                className={isReady ? 'text-emerald-600' : 'text-amber-500'}
                 strokeDasharray={`${displayScore || 0}, 100`}
                 strokeWidth="3.5"
                 strokeLinecap="round"
@@ -41,48 +40,45 @@ export default function ComplianceScore({
               />
             </svg>
             <div className="absolute flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-bold font-mono text-white">
+              <span className="text-2xl font-display font-bold font-mono text-slate-900">
                 {Math.round(displayScore || 0)}%
               </span>
-              <span className="text-[10px] font-mono uppercase text-slate-400">Score</span>
+              <span className="text-[10px] font-mono font-semibold uppercase text-slate-500">Score</span>
             </div>
           </div>
 
           <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="text-xl font-bold text-white">Compliance Status</h3>
-            </div>
-            
+            <h3 className="text-xl font-display font-bold text-slate-900">Compliance Status</h3>
+
             <div className="mt-2 flex items-center flex-wrap gap-2">
               {isReady ? (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <CheckCircle className="w-4 h-4 mr-1.5" />
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
                   READY TO SUBMIT
                 </span>
               ) : (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  <AlertTriangle className="w-4 h-4 mr-1.5" />
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  <AlertTriangle className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
                   ACTION REQUIRED
                 </span>
               )}
 
               {hasOverrides && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-50 text-sky-700 border border-sky-200">
                   Auditor Overrides Active
                 </span>
               )}
             </div>
 
-            {/* Score provenance breakdown if overrides exist */}
             {hasOverrides && aiScore !== null && (
-              <div className="flex items-center space-x-3 text-xs font-mono mt-2 text-slate-300">
-                <span>AI Automated: <b className="text-white">{Math.round(aiScore)}%</b></span>
-                <span>·</span>
-                <span>Auditor-Adjusted: <b className="text-emerald-400">{Math.round(displayScore)}%</b></span>
+              <div className="flex items-center space-x-3 text-xs font-mono mt-2.5 text-slate-600">
+                <span>AI Automated: <b className="text-slate-900">{Math.round(aiScore)}%</b></span>
+                <span className="text-slate-300">·</span>
+                <span>Auditor-Adjusted: <b className="text-emerald-700">{Math.round(displayScore)}%</b></span>
               </div>
             )}
 
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
               {satisfiedCount} of {totalCount} requirements fully satisfied with verified evidence.
             </p>
           </div>
@@ -90,28 +86,28 @@ export default function ComplianceScore({
 
         {/* Breakdown Stats */}
         <div className="grid grid-cols-3 gap-3 w-full md:w-auto">
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center min-w-[100px]">
-            <div className="flex items-center justify-center text-emerald-400 mb-1">
+          <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 text-center min-w-[104px]">
+            <div className="flex items-center justify-center text-emerald-600 mb-1">
               <CheckCircle className="w-4 h-4" />
             </div>
-            <span className="text-lg font-bold font-mono text-white">{satisfiedCount || 0}</span>
-            <p className="text-[11px] text-slate-400">Satisfied</p>
+            <span className="text-lg font-display font-bold font-mono text-slate-900">{satisfiedCount || 0}</span>
+            <p className="text-[11px] font-medium text-emerald-800">Satisfied</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center min-w-[100px]">
-            <div className="flex items-center justify-center text-amber-400 mb-1">
+          <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 text-center min-w-[104px]">
+            <div className="flex items-center justify-center text-amber-600 mb-1">
               <AlertCircle className="w-4 h-4" />
             </div>
-            <span className="text-lg font-bold font-mono text-white">{missingCount || 0}</span>
-            <p className="text-[11px] text-slate-400">Missing</p>
+            <span className="text-lg font-display font-bold font-mono text-slate-900">{missingCount || 0}</span>
+            <p className="text-[11px] font-medium text-amber-800">Missing</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center min-w-[100px]">
-            <div className="flex items-center justify-center text-purple-400 mb-1">
+          <div className="p-3.5 rounded-xl bg-violet-50/60 border border-violet-200/80 text-center min-w-[104px]">
+            <div className="flex items-center justify-center text-violet-600 mb-1">
               <XCircle className="w-4 h-4" />
             </div>
-            <span className="text-lg font-bold font-mono text-white">{conflictCount || 0}</span>
-            <p className="text-[11px] text-slate-400">Conflicts</p>
+            <span className="text-lg font-display font-bold font-mono text-slate-900">{conflictCount || 0}</span>
+            <p className="text-[11px] font-medium text-violet-800">Conflicts</p>
           </div>
         </div>
       </div>

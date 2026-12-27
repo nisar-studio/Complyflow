@@ -3,26 +3,86 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --cf-canvas: #f8fafc;
+    --cf-surface: #ffffff;
+    --cf-border: #e2e8f0;
+    --cf-accent: #0f766e;
+  }
+
+  html {
+    background-color: var(--cf-canvas);
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-slate-950 text-slate-100 font-sans antialiased;
+    @apply bg-slate-50 text-slate-900 font-sans antialiased;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Accessible keyboard focus indicator */
+  :focus-visible {
+    outline: 2px solid var(--cf-accent);
+    outline-offset: 2px;
   }
 }
 
-/* Custom scrollbars */
+@layer utilities {
+  .cf-backdrop {
+    background-color: #f8fafc;
+    background-image:
+      radial-gradient(60rem 36rem at 85% -10%, rgba(15, 118, 110, 0.08), transparent 60%),
+      radial-gradient(48rem 28rem at 10% 0%, rgba(14, 165, 233, 0.06), transparent 60%);
+  }
+
+  .cf-surface {
+    @apply bg-white border border-slate-200/90 shadow-card;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Standards-based scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* WebKit scrollbar refinement */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 3px;
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

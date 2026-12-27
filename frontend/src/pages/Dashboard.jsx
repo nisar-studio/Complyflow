@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, CheckCircle2, AlertTriangle, FileCheck, ArrowRight, Loader2, RefreshCw, Trash2, Clock, TrendingUp, Activity, Shield, Calendar } from 'lucide-react';
+import { Plus, CheckCircle2, AlertTriangle, FileCheck, ArrowRight, Loader2, RefreshCw, Trash2, Clock, TrendingUp, Activity, Shield } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import api from '../api/client';
 
@@ -19,7 +19,6 @@ export default function Dashboard() {
     } catch (err) {
       console.error('Failed to load portfolio analytics:', err);
       setError('Failed to load portfolio data');
-      // Fallback to basic project list
       try {
         const projects = await api.listProjects();
         setPortfolio({ projects: projects || [], total_projects: (projects || []).length });
@@ -40,7 +39,6 @@ export default function Dashboard() {
     setDeletingId(projectId);
     try {
       await api.deleteProject(projectId);
-      // Refresh portfolio data
       fetchPortfolio();
     } catch (err) {
       alert('Failed to delete project: ' + (err.response?.data?.detail || err.message));
@@ -81,21 +79,21 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         {/* Dashboard Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Compliance Workspace</h1>
-            <p className="text-sm text-slate-400 mt-1">Portfolio overview of compliance checks and verification packages</p>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900">Compliance Workspace</h1>
+            <p className="text-sm text-slate-500 mt-1">Portfolio overview of compliance checks and verification packages</p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2.5">
             <button
               onClick={fetchPortfolio}
-              className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-colors"
               title="Refresh portfolio"
             >
               <RefreshCw className="w-4 h-4" />
@@ -103,7 +101,7 @@ export default function Dashboard() {
 
             <Link
               to="/projects/new"
-              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/25 transition-all hover:scale-105"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>+ New Compliance Check</span>
@@ -112,24 +110,26 @@ export default function Dashboard() {
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-950/30 border border-red-800/60 text-xs text-red-300">
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
             {error}
           </div>
         )}
 
         {loading ? (
           <div className="py-20 text-center text-slate-500">
-            <Loader2 className="w-8 h-8 mx-auto animate-spin mb-3 text-slate-400" />
+            <Loader2 className="w-7 h-7 mx-auto animate-spin mb-3 text-brand-600" />
             <p className="text-sm">Loading portfolio analytics...</p>
           </div>
         ) : totalChecks === 0 ? (
-          <div className="py-20 text-center text-slate-400">
-            <FileCheck className="w-12 h-12 mx-auto text-slate-600 mb-4" />
-            <h4 className="text-lg font-semibold text-white mb-2">No Compliance Checks Yet</h4>
+          <div className="py-20 px-6 text-center bg-white border border-slate-200 rounded-2xl shadow-card">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-50 border border-brand-200/70 flex items-center justify-center">
+              <FileCheck className="w-7 h-7 text-brand-600" />
+            </div>
+            <h4 className="text-lg font-display font-bold text-slate-900 mb-1.5">No Compliance Checks Yet</h4>
             <p className="text-sm text-slate-500 mb-6">Start your first autonomous AI compliance check.</p>
             <Link
               to="/projects/new"
-              className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>Create Compliance Check</span>
@@ -139,83 +139,87 @@ export default function Dashboard() {
           <>
             {/* Portfolio Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Total Checks</span>
-                <div className="flex items-baseline justify-between mt-2">
-                  <span className="text-3xl font-extrabold font-mono text-white">{totalChecks}</span>
-                  <FileCheck className="w-6 h-6 text-brand-400" />
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Checks</span>
+                  <div className="w-9 h-9 rounded-xl bg-brand-50 border border-brand-200/70 flex items-center justify-center">
+                    <FileCheck className="w-4 h-4 text-brand-600" />
+                  </div>
                 </div>
+                <div className="mt-3 text-3xl font-display font-bold font-mono text-slate-900">{totalChecks}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Ready to Submit</span>
-                <div className="flex items-baseline justify-between mt-2">
-                  <span className="text-3xl font-extrabold font-mono text-emerald-400">{readyChecks}</span>
-                  <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ready to Submit</span>
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  </div>
                 </div>
+                <div className="mt-3 text-3xl font-display font-bold font-mono text-emerald-600">{readyChecks}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Needs Action</span>
-                <div className="flex items-baseline justify-between mt-2">
-                  <span className="text-3xl font-extrabold font-mono text-amber-400">{actionNeeded}</span>
-                  <AlertTriangle className="w-6 h-6 text-amber-400" />
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Needs Action</span>
+                  <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center">
+                    <AlertTriangle className="w-4 h-4 text-amber-600" />
+                  </div>
                 </div>
+                <div className="mt-3 text-3xl font-display font-bold font-mono text-amber-600">{actionNeeded}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Average Compliance</span>
-                <div className="flex items-baseline justify-between mt-2">
-                  <span className="text-3xl font-extrabold font-mono text-white">{avgScore}%</span>
-                  <div className="w-8 h-8 rounded-full border-2 border-brand-500/30 flex items-center justify-center text-xs font-mono text-brand-400">
+              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Average Compliance</span>
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-mono font-bold text-slate-600">
                     AVG
                   </div>
                 </div>
+                <div className="mt-3 text-3xl font-display font-bold font-mono text-slate-900">{avgScore}%</div>
               </div>
             </div>
 
             {/* Two-column layout: Score Trend + Overdue Tasks */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Score Trend */}
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
-                  <TrendingUp className="w-4 h-4 text-brand-400" />
-                  <h3 className="text-sm font-bold text-white">Compliance Trend (6 Months)</h3>
+                  <TrendingUp className="w-4 h-4 text-brand-600" />
+                  <h3 className="text-sm font-display font-bold text-slate-900">Compliance Trend (6 Months)</h3>
                 </div>
                 {scoreTrend.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {scoreTrend.map((item) => (
                       <div key={item.month} className="flex items-center gap-3">
-                        <span className="text-xs font-mono text-slate-400 w-16">{item.month}</span>
-                        <div className="flex-1 bg-slate-800 rounded-full h-2">
+                        <span className="text-xs font-mono text-slate-500 w-16">{item.month}</span>
+                        <div className="flex-1 bg-slate-100 rounded-full h-2.5 overflow-hidden">
                           <div
-                            className="h-2 rounded-full transition-all"
+                            className="h-2.5 rounded-full transition-all"
                             style={{
                               width: item.average_score !== null ? `${item.average_score}%` : '0%',
                               backgroundColor: item.average_score !== null
-                                ? (item.average_score >= 80 ? '#10b981' : item.average_score >= 50 ? '#f59e0b' : '#ef4444')
-                                : '#334155',
+                                ? (item.average_score >= 80 ? '#059669' : item.average_score >= 50 ? '#d97706' : '#dc2626')
+                                : '#cbd5e1',
                             }}
                           />
                         </div>
-                        <span className="text-xs font-mono text-slate-300 w-12 text-right">
+                        <span className="text-xs font-mono font-semibold text-slate-700 w-12 text-right">
                           {item.average_score !== null ? `${item.average_score}%` : '—'}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-4 text-center">No verification data yet</p>
+                  <p className="text-xs text-slate-500 py-6 text-center">No verification data yet</p>
                 )}
               </div>
 
-              {/* Overdue Tasks */}
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
-                  <Clock className="w-4 h-4 text-red-400" />
-                  <h3 className="text-sm font-bold text-white">Overdue Tasks</h3>
+                  <Clock className="w-4 h-4 text-red-600" />
+                  <h3 className="text-sm font-display font-bold text-slate-900">Overdue Tasks</h3>
                   {overdueTasks.total_overdue > 0 && (
-                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 text-xs font-mono font-bold">
+                    <span className="ml-auto px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-mono font-bold">
                       {overdueTasks.total_overdue}
                     </span>
                   )}
@@ -223,18 +227,18 @@ export default function Dashboard() {
                 {overdueTasks.total_overdue > 0 ? (
                   <div className="space-y-3">
                     {overdueTasks.by_project.map((proj) => (
-                      <div key={proj.project_id} className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                      <div key={proj.project_id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div className="flex items-center justify-between mb-2">
                           <Link
                             to={`/projects/${proj.project_id}`}
-                            className="text-xs font-semibold text-white hover:text-brand-300 transition-colors"
+                            className="text-xs font-semibold text-slate-900 hover:text-brand-700 transition-colors"
                           >
                             {proj.project_name}
                           </Link>
-                          <span className="text-[10px] font-mono text-red-400">{proj.overdue_count} overdue</span>
+                          <span className="text-[11px] font-mono font-semibold text-red-600">{proj.overdue_count} overdue</span>
                         </div>
                         {proj.tasks.slice(0, 3).map((task) => (
-                          <div key={task.task_id} className="flex items-center gap-2 text-[11px] text-slate-400">
+                          <div key={task.task_id} className="flex items-center gap-2 text-xs text-slate-600">
                             <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                               task.severity === 'CRITICAL' ? 'bg-red-500' :
                               task.severity === 'HIGH' ? 'bg-orange-500' : 'bg-amber-500'
@@ -243,102 +247,98 @@ export default function Dashboard() {
                           </div>
                         ))}
                         {proj.tasks.length > 3 && (
-                          <span className="text-[10px] text-slate-500 mt-1 block">+{proj.tasks.length - 3} more</span>
+                          <span className="text-[11px] text-slate-500 mt-1 block">+{proj.tasks.length - 3} more</span>
                         )}
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-4 text-center">No overdue tasks</p>
+                  <p className="text-xs text-slate-500 py-6 text-center">No overdue tasks</p>
                 )}
               </div>
             </div>
 
             {/* Two-column: Recent Activity + Top Risks */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Recent Activity */}
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
-                  <Activity className="w-4 h-4 text-brand-400" />
-                  <h3 className="text-sm font-bold text-white">Recent Activity</h3>
+                  <Activity className="w-4 h-4 text-brand-600" />
+                  <h3 className="text-sm font-display font-bold text-slate-900">Recent Activity</h3>
                 </div>
                 {recentActivity.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {recentActivity.map((event, idx) => (
                       <Link
                         key={event.event_id || idx}
                         to={`/projects/${event.project_id}`}
-                        className="flex items-start gap-3 p-2 rounded-lg hover:bg-slate-800/50 transition-colors"
+                        className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
                       >
                         <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${
                           event.severity === 'ERROR' ? 'bg-red-500' :
-                          event.severity === 'WARNING' ? 'bg-amber-500' : 'bg-brand-400'
+                          event.severity === 'WARNING' ? 'bg-amber-500' : 'bg-brand-500'
                         }`} />
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] text-slate-300 truncate">{event.summary}</p>
+                          <p className="text-xs font-medium text-slate-800 truncate">{event.summary}</p>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[10px] font-mono text-slate-500">{event.project_name}</span>
-                            <span className="text-[10px] text-slate-600">•</span>
-                            <span className="text-[10px] text-slate-500">{formatTime(event.timestamp)}</span>
+                            <span className="text-[11px] font-mono text-slate-500">{event.project_name}</span>
+                            <span className="text-[11px] text-slate-300">•</span>
+                            <span className="text-[11px] text-slate-500">{formatTime(event.timestamp)}</span>
                           </div>
                         </div>
                       </Link>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-4 text-center">No recent activity</p>
+                  <p className="text-xs text-slate-500 py-6 text-center">No recent activity</p>
                 )}
               </div>
 
-              {/* Top Risks */}
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
-                  <Shield className="w-4 h-4 text-amber-400" />
-                  <h3 className="text-sm font-bold text-white">Top Risks</h3>
+                  <Shield className="w-4 h-4 text-amber-600" />
+                  <h3 className="text-sm font-display font-bold text-slate-900">Top Risks</h3>
                 </div>
                 {topRisks.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {topRisks.map((risk) => (
                       <Link
                         key={risk.project_id}
                         to={`/projects/${risk.project_id}`}
-                        className="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 transition-all group"
+                        className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 hover:bg-white transition-all group"
                       >
                         <div className="space-y-0.5">
-                          <span className="text-xs font-semibold text-white group-hover:text-brand-300 transition-colors">
+                          <span className="text-xs font-semibold text-slate-900 group-hover:text-brand-700 transition-colors">
                             {risk.name}
                           </span>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                          <div className="flex items-center gap-2 text-[11px] text-slate-500">
                             <span>{risk.issues_count} issues</span>
                             <span>•</span>
                             <span>{risk.tasks_count} tasks</span>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <span className={`text-lg font-mono font-bold ${
-                            risk.compliance_score >= 80 ? 'text-emerald-400' :
-                            risk.compliance_score >= 50 ? 'text-amber-400' : 'text-red-400'
-                          }`}>
-                            {risk.compliance_score !== null ? `${Math.round(risk.compliance_score)}%` : '—'}
-                          </span>
-                        </div>
+                        <span className={`text-lg font-mono font-bold ${
+                          risk.compliance_score >= 80 ? 'text-emerald-600' :
+                          risk.compliance_score >= 50 ? 'text-amber-600' : 'text-red-600'
+                        }`}>
+                          {risk.compliance_score !== null ? `${Math.round(risk.compliance_score)}%` : '—'}
+                        </span>
                       </Link>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 py-4 text-center">No risk data available</p>
+                  <p className="text-xs text-slate-500 py-6 text-center">No risk data available</p>
                 )}
               </div>
             </div>
 
-            {/* Recent Projects Table */}
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 backdrop-blur-xl">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
-                <h3 className="text-lg font-bold text-white">All Compliance Checks</h3>
-                <span className="text-xs font-mono text-slate-400">{totalChecks} total</span>
+            {/* All Projects List */}
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <h3 className="text-lg font-display font-bold text-slate-900">All Compliance Checks</h3>
+                <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">{totalChecks} total</span>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {projects.map((proj) => {
                   const isReady = proj.overall_status === 'READY' || proj.compliance_score === 100;
 
@@ -346,29 +346,31 @@ export default function Dashboard() {
                     <Link
                       key={proj.project_id}
                       to={`/projects/${proj.project_id}`}
-                      className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between hover:border-slate-700 transition-all hover:bg-slate-900/40 group"
+                      className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 flex items-center justify-between gap-4 hover:border-brand-300 hover:bg-white hover:shadow-card transition-all group"
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-3">
-                          <h4 className="text-base font-semibold text-white group-hover:text-brand-300 transition-colors">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
+                          <h4 className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-brand-700 transition-colors truncate">
                             {proj.name}
                           </h4>
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                          <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">
                             {proj.project_id.slice(0, 8)}...
                           </span>
                         </div>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500">
                           Created {new Date(proj.created_at).toLocaleDateString()} • {proj.requirements_count || 0} Requirements
                         </p>
                       </div>
 
-                      <div className="flex items-center space-x-6">
+                      <div className="flex items-center space-x-4 sm:space-x-6 shrink-0">
                         <div className="text-right">
-                          <div className="font-mono text-base font-bold text-white">
+                          <div className="font-mono text-base font-bold text-slate-900">
                             {proj.compliance_score !== null ? `${Math.round(proj.compliance_score)}%` : 'Pending'}
                           </div>
-                          <span className={`inline-flex items-center text-xs font-semibold ${
-                            isReady ? 'text-emerald-400' : 'text-amber-400'
+                          <span className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                            isReady
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
                           }`}>
                             {isReady ? 'READY TO SUBMIT' : 'ACTION REQUIRED'}
                           </span>
@@ -378,16 +380,16 @@ export default function Dashboard() {
                           onClick={(e) => handleDeleteProject(e, proj.project_id, proj.name)}
                           disabled={deletingId === proj.project_id}
                           title="Delete compliance check"
-                          className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                          className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                         >
                           {deletingId === proj.project_id ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-red-400" />
+                            <Loader2 className="w-4 h-4 animate-spin text-red-600" />
                           ) : (
                             <Trash2 className="w-4 h-4" />
                           )}
                         </button>
 
-                        <ArrowRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all" />
                       </div>
                     </Link>
                   );

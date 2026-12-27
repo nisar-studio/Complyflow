@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-  ShieldCheck, RefreshCw, Upload, CheckCircle2, AlertTriangle, 
-  ArrowLeft, FileText, Sparkles, Loader2, Award, History, BookOpen, Clock, Layers, BarChart3
+import {
+  ShieldCheck, Upload, CheckCircle2, AlertTriangle,
+  ArrowLeft, Sparkles, Loader2, Award, History, BookOpen, Clock, Layers, BarChart3, Users
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import AgentActivity from '../components/AgentActivity';
@@ -30,17 +30,13 @@ export default function ProjectWorkspace() {
   const [project, setProject] = useState(null);
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('activity'); // activity | results | remediation | summary
-  const [projectRole, setProjectRole] = useState(null); // current user's role in this project
+  const [activeTab, setActiveTab] = useState('activity');
+  const [projectRole, setProjectRole] = useState(null);
   const [projectMembers, setProjectMembers] = useState([]);
   const [showMembersModal, setShowMembersModal] = useState(false);
   const [showFrameworkModal, setShowFrameworkModal] = useState(false);
 
-
-
-  // Upload modal state for remediation
   const [showUploadModal, setShowUploadModal] = useState(false);
-  const [selectedTask, setSelectedTask] = useState(null);
   const [remediationFiles, setRemediationFiles] = useState([]);
   const [uploadingRemediation, setUploadingRemediation] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -49,7 +45,6 @@ export default function ProjectWorkspace() {
   const isAnalyzing = project?.status === 'ANALYZING';
   const prevAnalyzingRef = useRef(false);
 
-  // Live Agent Event Stream (SSE + Polling fallback)
   const { events, isLive, currentTool, agentStatus, errorMessage } = useAgentEvents(projectId, isAnalyzing);
 
   const loadProjectData = async () => {
@@ -57,7 +52,6 @@ export default function ProjectWorkspace() {
       const projData = await api.getProject(projectId);
       setProject(projData);
 
-      // Fetch current user's role in this project
       if (user) {
         try {
           const membersData = await api.listMembers(projectId);
@@ -81,12 +75,10 @@ export default function ProjectWorkspace() {
     }
   };
 
-
   useEffect(() => {
     loadProjectData();
   }, [projectId]);
 
-  // Reload project results when a live analysis/verification run finishes
   useEffect(() => {
     if (prevAnalyzingRef.current && agentStatus === 'completed') {
       loadProjectData();
@@ -97,7 +89,6 @@ export default function ProjectWorkspace() {
     prevAnalyzingRef.current = isAnalyzing;
   }, [agentStatus, isAnalyzing]);
 
-  // 1-Click Load NovaTech Remediation Docs (Insurance + DPA + Corrected Profile)
   const handleLoadDemoRemediation = async () => {
     setUploadingRemediation(true);
     setErrorBanner(null);
@@ -108,8 +99,6 @@ export default function ProjectWorkspace() {
 
       await api.uploadDocuments(projectId, null, [f1, f2, f3], true);
       setShowUploadModal(false);
-
-      // Immediately trigger verification
       await handleTriggerVerification();
     } catch (err) {
       console.error('Failed to upload demo remediation:', err);
@@ -129,8 +118,6 @@ export default function ProjectWorkspace() {
       await api.uploadDocuments(projectId, null, remediationFiles, true);
       setShowUploadModal(false);
       setRemediationFiles([]);
-      
-      // Trigger verification
       await handleTriggerVerification();
     } catch (err) {
       console.error('Failed to upload remediation files:', err);
@@ -172,10 +159,10 @@ export default function ProjectWorkspace() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
         <Navbar projectRole={projectRole} />
         <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-brand-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       </div>
     );
@@ -193,11 +180,21 @@ export default function ProjectWorkspace() {
   const conflictCount = matches.filter(m => m.status === 'CONFLICT').length;
 
   const canManage = projectRole === 'ADMIN';
-  const canOverride = projectRole === 'ADMIN' || projectRole === 'AUDITOR';
   const canUpload = projectRole === 'ADMIN' || projectRole === 'AUDITOR' || projectRole === 'REVIEWER';
 
+  const tabs = [
+    { id: 'activity', label: 'Agent Workspace & Live Logs', icon: Sparkles },
+    { id: 'results', label: `Compliance Results (${Math.round(score)}%)`, icon: CheckCircle2 },
+    { id: 'remediation', label: `Remediation Plan (${tasks.length})`, icon: AlertTriangle },
+    { id: 'history', label: 'Verification History & Deltas', icon: History },
+    { id: 'documents', label: 'Document & Evidence Library', icon: BookOpen },
+    { id: 'audit', label: 'Audit Activity Log', icon: Clock },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'approval', label: 'Approval', icon: ShieldCheck },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <Navbar projectRole={projectRole} />
 
       {showMembersModal && (
@@ -213,92 +210,120 @@ export default function ProjectWorkspace() {
         />
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* Workspace Top Navigation Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div>
-              <div className="flex items-center space-x-3">
-                <h1 className="text-xl font-bold text-white">{project?.name || 'Compliance Check'}</h1>
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
-                  {projectId.slice(0, 8)}
-                </span>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Workspace Header Card */}
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+          <div className="p-5 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center space-x-3.5 min-w-0">
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0"
+                title="Back to Dashboard"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
+                  <h1 className="text-lg sm:text-xl font-display font-bold text-slate-900 truncate">
+                    {project?.name || 'Compliance Check'}
+                  </h1>
+                  <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600">
+                    {projectId.slice(0, 8)}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Created {new Date(project?.created_at).toLocaleString()}
+                </p>
               </div>
-              <p className="text-xs text-slate-400">
-                Created {new Date(project?.created_at).toLocaleString()}
-              </p>
+            </div>
+
+            {/* Action CTAs */}
+            <div className="flex items-center flex-wrap gap-2.5 shrink-0">
+              <button
+                onClick={() => setShowFrameworkModal(true)}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition-all flex items-center space-x-2 whitespace-nowrap"
+                title="Manage & Import Custom Compliance Frameworks"
+              >
+                <Layers className="w-3.5 h-3.5 text-brand-600" />
+                <span>Frameworks</span>
+              </button>
+
+              {canManage && (
+                <button
+                  onClick={() => setShowMembersModal(true)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition-all flex items-center space-x-2 whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Members</span>
+                </button>
+              )}
+
+              {!isReady && canUpload && (
+                <button
+                  onClick={() => setShowUploadModal(true)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition-all flex items-center space-x-2 whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload Missing Evidence</span>
+                </button>
+              )}
+
+              {isReady && (
+                <div className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap">
+                  <Award className="w-4 h-4 text-emerald-600" />
+                  <span>PACKAGE READY TO SUBMIT</span>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Action CTAs */}
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={() => setShowFrameworkModal(true)}
-              className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-brand-300 border border-slate-700 transition-all flex items-center space-x-2"
-              title="Manage & Import Custom Compliance Frameworks"
-            >
-              <Layers className="w-3.5 h-3.5 text-brand-400" />
-              <span>Frameworks</span>
-            </button>
-
-            {canManage && (
-              <button
-                onClick={() => setShowMembersModal(true)}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all flex items-center space-x-2"
-              >
-                <span>👥</span>
-                <span>Members</span>
-              </button>
-            )}
-
-            {!isReady && canUpload && (
-              <button
-                onClick={() => setShowUploadModal(true)}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/20 transition-all flex items-center space-x-2"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Upload Missing Evidence</span>
-              </button>
-            )}
-
-            {isReady && (
-              <div className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
-                <Award className="w-4 h-4" />
-                <span>PACKAGE READY TO SUBMIT</span>
-              </div>
-            )}
+          {/* Sleek Single-Line Underline Tab Bar */}
+          <div className="px-4 sm:px-6 border-t border-slate-100 bg-slate-50/50 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1 min-w-max">
+              {tabs.map(({ id, label, icon: Icon }) => {
+                const isActive = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    onClick={() => setActiveTab(id)}
+                    className={`relative px-3.5 py-3 text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 border-b-2 transition-colors ${
+                      isActive
+                        ? 'border-brand-600 text-brand-700'
+                        : 'border-transparent text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-brand-600' : 'text-slate-400'}`} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-
-
         {/* ERROR BANNER */}
         {(errorBanner || errorMessage || agentStatus === 'error' || project?.status === 'ERROR') && (
-          <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/60 flex items-center justify-between animate-fade-in text-xs">
-            <div className="flex items-center space-x-3 text-red-300">
-              <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
+          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in text-xs shadow-sm">
+            <div className="flex items-start sm:items-center space-x-3 text-red-700">
+              <div className="w-8 h-8 rounded-lg bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-4 h-4 text-red-600" />
+              </div>
               <div>
-                <h4 className="font-bold text-red-200">Execution / Action Error</h4>
-                <p>{errorBanner || errorMessage || 'Agent execution encountered an issue. You can retry or inspect the live logs below.'}</p>
+                <h4 className="font-bold text-red-900">Execution / Action Error</h4>
+                <p className="text-red-700 mt-0.5">{errorBanner || errorMessage || 'Agent execution encountered an issue. You can retry or inspect the live logs below.'}</p>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 shrink-0">
               <button
                 onClick={() => (requirements.length === 0 ? handleRetryAnalysis() : handleTriggerVerification())}
                 disabled={verifying}
-                className="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs"
+                className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs shadow-sm transition-colors"
               >
                 {verifying ? 'Retrying...' : 'Retry'}
               </button>
               <button
                 onClick={() => setErrorBanner(null)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-xs transition-colors"
               >
                 Dismiss
               </button>
@@ -306,105 +331,9 @@ export default function ProjectWorkspace() {
           </div>
         )}
 
-        {/* Tab Selection */}
-        <div className="flex items-center space-x-2 border-b border-slate-800/80 pb-2">
-          <button
-            onClick={() => setActiveTab('activity')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === 'activity'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            Agent Workspace & Live Logs
-          </button>
-
-          <button
-            onClick={() => setActiveTab('results')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === 'results'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            Compliance Results ({Math.round(score)}%)
-          </button>
-
-          <button
-            onClick={() => setActiveTab('remediation')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === 'remediation'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            Remediation Plan ({tasks.length})
-          </button>
-
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-              activeTab === 'history'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            <History className="w-3.5 h-3.5" />
-            <span>Verification History & Deltas</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('documents')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-              activeTab === 'documents'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Document & Evidence Library</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('audit')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-              activeTab === 'audit'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span>Audit Activity Log</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('analytics')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-              activeTab === 'analytics'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Analytics</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('approval')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5 ${
-              activeTab === 'approval'
-                ? 'bg-brand-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Approval</span>
-          </button>
-        </div>
-
         {/* TAB 1: AGENT ACTIVITY WORKSPACE */}
         {activeTab === 'activity' && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <AgentActivity
               events={events}
               isLive={isLive}
@@ -412,19 +341,18 @@ export default function ProjectWorkspace() {
               agentStatus={agentStatus}
             />
 
-            {/* Quick jump to results if completed */}
             {agentStatus === 'completed' && (
-              <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-900/50 flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-4 shadow-sm">
                 <div className="flex items-center space-x-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                   <div>
-                    <h4 className="text-sm font-semibold text-white">Agent Execution Completed</h4>
-                    <p className="text-xs text-slate-300">Full analysis result: {score}% — {overallStatus}</p>
+                    <h4 className="text-sm font-display font-bold text-emerald-950">Agent Execution Completed</h4>
+                    <p className="text-xs text-emerald-800">Full analysis result: {score}% — {overallStatus}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setActiveTab('results')}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm shrink-0"
                 >
                   View Results
                 </button>
@@ -435,7 +363,7 @@ export default function ProjectWorkspace() {
 
         {/* TAB 2: COMPLIANCE RESULTS */}
         {activeTab === 'results' && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <ComplianceScore
               score={score}
               overallStatus={overallStatus}
@@ -448,11 +376,11 @@ export default function ProjectWorkspace() {
               hasOverrides={results?.has_auditor_overrides}
             />
 
-            <RequirementsList 
-              matches={matches} 
-              requirements={requirements} 
+            <RequirementsList
+              matches={matches}
+              requirements={requirements}
               overrides={results?.auditor_overrides || []}
-              projectId={projectId} 
+              projectId={projectId}
               onOverrideUpdated={loadProjectData}
             />
           </div>
@@ -460,90 +388,77 @@ export default function ProjectWorkspace() {
 
         {/* TAB 3: REMEDIATION PLAN */}
         {activeTab === 'remediation' && (
-          <div className="space-y-6">
-            <RemediationList
-              tasks={tasks}
-              projectId={projectId}
-              requirements={results?.requirements || []}
-              members={projectMembers}
-            />
-          </div>
+          <RemediationList
+            tasks={tasks}
+            projectId={projectId}
+            requirements={results?.requirements || []}
+            members={projectMembers}
+          />
         )}
-
 
         {/* TAB 4: VERIFICATION HISTORY & DELTAS */}
         {activeTab === 'history' && (
-          <div className="space-y-6">
-            <VerificationHistory projectId={projectId} />
-          </div>
+          <VerificationHistory projectId={projectId} />
         )}
 
         {/* TAB 5: DOCUMENT & EVIDENCE LIBRARY */}
         {activeTab === 'documents' && (
-          <div className="space-y-6">
-            <DocumentViewer projectId={projectId} />
-          </div>
+          <DocumentViewer projectId={projectId} />
         )}
 
         {/* TAB 6: AUDIT ACTIVITY LOG */}
         {activeTab === 'audit' && (
-          <div className="space-y-6">
-            <AuditTimeline
-              projectId={projectId}
-              onNavigateTab={setActiveTab}
-            />
-          </div>
+          <AuditTimeline
+            projectId={projectId}
+            onNavigateTab={setActiveTab}
+          />
         )}
 
-        {/* TAB 7: ENTERPRISE COMPLIANCE ANALYTICS */}
+        {/* TAB 7: ANALYTICS */}
         {activeTab === 'analytics' && (
-          <div className="space-y-6">
-            <AnalyticsDashboard projectId={projectId} />
-          </div>
+          <AnalyticsDashboard projectId={projectId} />
         )}
 
         {/* TAB 8: APPROVAL WORKFLOW */}
         {activeTab === 'approval' && (
-          <div className="space-y-6">
-            <ApprovalPanel
-              projectId={projectId}
-              projectRole={projectRole}
-              currentUser={user}
-            />
-          </div>
+          <ApprovalPanel
+            projectId={projectId}
+            projectRole={projectRole}
+            currentUser={user}
+          />
         )}
-
 
         {/* REMEDIATION UPLOAD MODAL */}
         {showUploadModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-lg w-full space-y-6 shadow-2xl animate-fade-in">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                <div className="flex items-center space-x-2">
-                  <Upload className="w-5 h-5 text-brand-400" />
-                  <h3 className="text-lg font-bold text-white">Upload Remediation Evidence</h3>
+          <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-lg w-full space-y-5 shadow-elevated animate-fade-in">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center space-x-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-brand-50 border border-brand-200/80 flex items-center justify-center">
+                    <Upload className="w-4 h-4 text-brand-600" />
+                  </div>
+                  <h3 className="text-base font-display font-bold text-slate-900">Upload Remediation Evidence</h3>
                 </div>
                 <button
                   onClick={() => setShowUploadModal(false)}
-                  className="text-slate-400 hover:text-white text-sm"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-sm transition-colors"
                 >
                   ✕
                 </button>
               </div>
 
-              {/* 1-Click Demo Remediation Banner */}
-              <div className="p-4 rounded-xl bg-gradient-to-r from-brand-950/50 to-purple-950/30 border border-brand-500/30 space-y-3">
+              <div className="p-4 rounded-xl bg-brand-50/70 border border-brand-200 space-y-3">
                 <div className="flex items-center space-x-2">
-                  <Sparkles className="w-4 h-4 text-brand-400" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-brand-300">NovaTech Demo 1-Click Fix</h4>
+                  <Sparkles className="w-4 h-4 text-brand-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-brand-800">NovaTech Demo 1-Click Fix</h4>
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Instantly upload the missing Insurance Cert + signed DPA + corrected Company Profile to trigger re-verification.
                 </p>
                 <button
                   onClick={handleLoadDemoRemediation}
                   disabled={uploadingRemediation || verifying}
-                  className="w-full py-2.5 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white shadow-md transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
                 >
                   {uploadingRemediation || verifying ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -553,10 +468,9 @@ export default function ProjectWorkspace() {
                 </button>
               </div>
 
-              {/* Custom File Upload */}
               <form onSubmit={handleCustomUploadRemediation} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-mono uppercase text-slate-300 font-semibold mb-2">
+                  <label className="block text-xs font-semibold text-slate-700 mb-2">
                     Select Corrected Documents
                   </label>
                   <input
@@ -564,15 +478,15 @@ export default function ProjectWorkspace() {
                     multiple
                     accept=".pdf,.txt,.docx"
                     onChange={(e) => setRemediationFiles(Array.from(e.target.files))}
-                    className="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer"
+                    className="w-full text-xs text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100 cursor-pointer"
                   />
                 </div>
 
-                <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800">
+                <div className="flex items-center justify-end space-x-2.5 pt-4 border-t border-slate-100">
                   <button
                     type="button"
                     onClick={() => setShowUploadModal(false)}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:bg-slate-800"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
                   >
                     Cancel
                   </button>
@@ -580,7 +494,7 @@ export default function ProjectWorkspace() {
                   <button
                     type="submit"
                     disabled={remediationFiles.length === 0 || uploadingRemediation}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white disabled:opacity-50 flex items-center space-x-2"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50 shadow-sm flex items-center space-x-2"
                   >
                     {uploadingRemediation ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -598,7 +512,6 @@ export default function ProjectWorkspace() {
   );
 }
 
-// Inline fallback demo text blobs for 1-click remediation demo
 const DEMO_REMEDIATION_INSURANCE = `CERTIFICATE OF LIABILITY INSURANCE
 Certificate Number: CLI-2025-NTS-00441
 INSURED: NovaTech Solutions Ltd., 42 Innovation Drive, Suite 800, Tech City, TC 10001

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Upload, FileText, Sparkles, ArrowRight, Loader2, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Upload, FileText, Sparkles, ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import api from '../api/client';
 
@@ -12,17 +12,13 @@ export default function NewProject() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // 1-Click Load NovaTech Demo Dataset
   const handleLoadDemo = async () => {
     setLoading(true);
     setError(null);
     try {
-      // 1. Create project
       const proj = await api.createProject('NovaTech Vendor Certification');
       const projectId = proj.project_id;
 
-      // Fetch sample text files from demo folder (we will provide demo files via API or fetch)
-      // Since demo files are in demo/novatech directory on backend, we can load them or upload sample text blobs
       const reqBlob = new Blob([DEMO_REQ_TEXT], { type: 'text/plain' });
       const reqDocFile = new File([reqBlob], 'requirements.txt');
 
@@ -30,17 +26,12 @@ export default function NewProject() {
         return new File([new Blob([f.content], { type: 'text/plain' })], f.name);
       });
 
-      // 2. Upload documents
       await api.uploadDocuments(projectId, reqDocFile, evidenceBlobs);
-
-      // 3. Start ADK agent analysis
       await api.startAnalysis(projectId);
-
-      // Navigate to project workspace
       navigate(`/projects/${projectId}`);
     } catch (err) {
       console.error('Failed to load demo:', err);
-      setError(err.response?.data?.detail || err.message || 'Failed to start demo project');
+      setError(err.response?.data?.error?.message || err.response?.data?.detail || err.message || 'Failed to start demo project');
     } finally {
       setLoading(false);
     }
@@ -65,54 +56,47 @@ export default function NewProject() {
     setError(null);
 
     try {
-      // 1. Create project
       const proj = await api.createProject(projectName);
       const projectId = proj.project_id;
-
-      // 2. Upload documents
       await api.uploadDocuments(projectId, reqFile, evidenceFiles);
-
-      // 3. Start ADK agent analysis
       await api.startAnalysis(projectId);
-
-      // Navigate to project workspace
       navigate(`/projects/${projectId}`);
     } catch (err) {
       console.error('Failed to submit compliance check:', err);
-      setError(err.response?.data?.detail || err.message || 'Failed to start compliance check');
+      setError(err.response?.data?.error?.message || err.response?.data?.detail || err.message || 'Failed to start compliance check');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div>
-            <span className="text-xs font-mono text-brand-400 uppercase tracking-wider">New Compliance Analysis</span>
-            <h1 className="text-3xl font-bold text-white mt-1">Create Compliance Check</h1>
-            <p className="text-sm text-slate-400 mt-1">Upload requirements document and supporting evidence files for autonomous AI agent analysis</p>
+            <span className="text-xs font-mono font-semibold text-brand-600 uppercase tracking-wider">New Compliance Analysis</span>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 mt-1">Create Compliance Check</h1>
+            <p className="text-sm text-slate-500 mt-1">Upload requirements document and supporting evidence files for autonomous AI agent analysis</p>
           </div>
 
-          {/* Quick Hackathon Demo Banner */}
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-950/40 via-indigo-950/30 to-slate-900 border border-brand-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+          {/* Quick Demo Banner */}
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-50 via-teal-50/70 to-sky-50/60 border border-brand-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
-                <Sparkles className="w-5 h-5 text-brand-400" />
-                <h3 className="text-base font-bold text-white">Live Demo Dataset: NovaTech Certification</h3>
+                <Sparkles className="w-4 h-4 text-brand-600" />
+                <h3 className="text-base font-display font-bold text-slate-900">Sample Dataset: NovaTech Certification</h3>
               </div>
-              <p className="text-xs text-slate-300">
-                Instantly load 12 requirements & 8 supporting documents. Pre-configured to demonstrate 75% ACTION REQUIRED → 100% READY transformation.
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Instantly load 12 requirements & 8 supporting documents to walk through the 75% ACTION REQUIRED → 100% READY lifecycle.
               </p>
             </div>
 
             <button
               onClick={handleLoadDemo}
               disabled={loading}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white shadow-lg shadow-brand-600/30 shrink-0 transition-all hover:scale-105 flex items-center justify-center space-x-2 disabled:opacity-50"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 shrink-0 transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -126,15 +110,15 @@ export default function NewProject() {
           </div>
 
           {error && (
-            <div className="p-4 rounded-xl bg-red-950/30 border border-red-800/50 text-red-300 text-sm">
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
               {error}
             </div>
           )}
 
           {/* Custom Upload Form */}
-          <form onSubmit={handleSubmit} className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-6 backdrop-blur-xl">
+          <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 space-y-6 shadow-card">
             <div>
-              <label className="block text-xs font-mono uppercase text-slate-300 font-semibold mb-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
                 Project Name
               </label>
               <input
@@ -142,17 +126,16 @@ export default function NewProject() {
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
                 placeholder="e.g. Vendor Certification Application"
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brand-500 transition-colors"
+                className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:bg-white focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
                 required
               />
             </div>
 
-            {/* Requirements PDF Upload */}
             <div>
-              <label className="block text-xs font-mono uppercase text-slate-300 font-semibold mb-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
                 1. Requirements Document (PDF, TXT, DOCX)
               </label>
-              <div className="relative border-2 border-dashed border-slate-800 hover:border-brand-500/50 rounded-xl p-6 text-center transition-colors bg-slate-950/40">
+              <div className="relative border-2 border-dashed border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 rounded-xl p-6 text-center transition-colors bg-slate-50/60">
                 <input
                   type="file"
                   accept=".pdf,.txt,.docx"
@@ -160,27 +143,26 @@ export default function NewProject() {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
                 {reqFile ? (
-                  <div className="flex items-center justify-center space-x-2 text-emerald-400">
+                  <div className="flex items-center justify-center space-x-2 text-emerald-700">
                     <FileText className="w-5 h-5" />
-                    <span className="text-sm font-medium">{reqFile.name}</span>
+                    <span className="text-sm font-semibold">{reqFile.name}</span>
                     <span className="text-xs text-slate-500">({Math.round(reqFile.size / 1024)} KB)</span>
                   </div>
                 ) : (
                   <div>
-                    <Upload className="w-8 h-8 mx-auto text-slate-500 mb-2" />
-                    <p className="text-sm font-medium text-slate-300">Drop requirements document here or click to browse</p>
+                    <Upload className="w-7 h-7 mx-auto text-brand-600 mb-2" />
+                    <p className="text-sm font-medium text-slate-700">Drop requirements document here or click to browse</p>
                     <p className="text-xs text-slate-500 mt-1">Supports PDF, TXT, DOCX checklist documents</p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* Evidence Files Upload */}
             <div>
-              <label className="block text-xs font-mono uppercase text-slate-300 font-semibold mb-2">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
                 2. Supporting Evidence Documents (Multiple)
               </label>
-              <div className="relative border-2 border-dashed border-slate-800 hover:border-brand-500/50 rounded-xl p-6 text-center transition-colors bg-slate-950/40">
+              <div className="relative border-2 border-dashed border-slate-200 hover:border-brand-400 hover:bg-brand-50/30 rounded-xl p-6 text-center transition-colors bg-slate-50/60">
                 <input
                   type="file"
                   multiple
@@ -190,17 +172,17 @@ export default function NewProject() {
                 />
                 {evidenceFiles.length > 0 ? (
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-emerald-400">
+                    <p className="text-sm font-semibold text-emerald-700">
                       {evidenceFiles.length} evidence file(s) selected
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-600">
                       {evidenceFiles.map(f => f.name).join(', ')}
                     </p>
                   </div>
                 ) : (
                   <div>
-                    <Upload className="w-8 h-8 mx-auto text-slate-500 mb-2" />
-                    <p className="text-sm font-medium text-slate-300">Drop supporting certificates, policies, and forms here</p>
+                    <Upload className="w-7 h-7 mx-auto text-brand-600 mb-2" />
+                    <p className="text-sm font-medium text-slate-700">Drop supporting certificates, policies, and forms here</p>
                     <p className="text-xs text-slate-500 mt-1">Select multiple files (PDF, TXT, DOCX)</p>
                   </div>
                 )}
@@ -210,7 +192,7 @@ export default function NewProject() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-xl shadow-brand-600/30 transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center space-x-2 disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-600/20 transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -231,7 +213,6 @@ export default function NewProject() {
   );
 }
 
-// Inline fallback demo text generator for instant frontend demo loading
 const DEMO_REQ_TEXT = `NovaTech Solutions Ltd. — Vendor Certification Requirements
 
 REQ-001: Business Registration Certificate
