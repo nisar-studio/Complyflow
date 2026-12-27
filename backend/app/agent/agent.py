@@ -22,9 +22,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from typing import AsyncGenerator, Callable, List, Optional
+
+logger = logging.getLogger("complyflow.agent")
 
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
@@ -117,6 +120,12 @@ async def run_compliance_analysis(
                            "ComplyFlow agent starting compliance analysis"))
 
     try:
+        if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+            raise RuntimeError(
+                "AI provider is not configured on the server. "
+                "Add your Gemini key to backend/.env and restart the backend."
+            )
+
         agent = _build_agent()
         session_service = InMemorySessionService()
         app_name = f"complyflow_{project_id}"
@@ -229,6 +238,7 @@ Complete all 5 steps and provide a final compliance summary."""
     except Exception as e:
         # Sanitize error: never expose API keys, credentials, or stack traces
         safe_message = _sanitize_error(str(e))
+        logger.error("Compliance analysis agent failed (%s): %s", type(e).__name__, safe_message)
         emit_event(_make_event(
             project_id, "AGENT_ERROR", "error",
             safe_message,
@@ -248,12 +258,15 @@ async def _ensure_complete_workflow(
     """
     Ensure all required tools were called. If ADK skipped any, call them directly.
     This is the reliability fallback — not the primary path.
+    Runs synchronous Gemini tool calls in a worker thread so the event loop stays responsive.
     """
     # Step 1: extract_requirements
     if "extract_requirements" not in tool_results:
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Extracting requirements (fallback)", tool="extract_requirements"))
-        tool_results["extract_requirements"] = extract_requirements(requirements_text)
+        tool_results["extract_requirements"] = await asyncio.to_thread(
+            extract_requirements, requirements_text
+        )
         emit_event(_make_event(project_id, "TOOL_COMPLETED", "completed",
                                f"Extracted {tool_results['extract_requirements'].get('total_count', 0)} requirements",
                                tool="extract_requirements"))
@@ -265,7 +278,9 @@ async def _ensure_complete_workflow(
     if "analyze_documents" not in tool_results:
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Analyzing documents (fallback)", tool="analyze_documents"))
-        tool_results["analyze_documents"] = analyze_documents(documents_json)
+        tool_results["analyze_documents"] = await asyncio.to_thread(
+            analyze_documents, documents_json
+        )
         emit_event(_make_event(project_id, "TOOL_COMPLETED", "completed",
                                "Document analysis complete", tool="analyze_documents"))
 
@@ -275,7 +290,8 @@ async def _ensure_complete_workflow(
     if "match_evidence" not in tool_results:
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Mapping evidence to requirements (fallback)", tool="match_evidence"))
-        tool_results["match_evidence"] = match_evidence(
+        tool_results["match_evidence"] = await asyncio.to_thread(
+            match_evidence,
             json.dumps(requirements),
             json.dumps(analyses),
         )
@@ -289,7 +305,9 @@ async def _ensure_complete_workflow(
     if "detect_gaps" not in tool_results:
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Detecting compliance gaps (fallback)", tool="detect_gaps"))
-        tool_results["detect_gaps"] = detect_gaps(json.dumps(matches))
+        tool_results["detect_gaps"] = await asyncio.to_thread(
+            detect_gaps, json.dumps(matches)
+        )
         emit_event(_make_event(project_id, "TOOL_COMPLETED", "completed",
                                f"Detected {len(tool_results['detect_gaps'].get('gaps', []))} gaps",
                                tool="detect_gaps"))
@@ -301,7 +319,9 @@ async def _ensure_complete_workflow(
     if "create_remediation_plan" not in tool_results:
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Creating remediation plan (fallback)", tool="create_remediation_plan"))
-        tool_results["create_remediation_plan"] = create_remediation_plan(json.dumps(gaps))
+        tool_results["create_remediation_plan"] = await asyncio.to_thread(
+            create_remediation_plan, json.dumps(gaps)
+        )
         emit_event(_make_event(project_id, "TOOL_COMPLETED", "completed",
                                f"Created {tool_results['create_remediation_plan'].get('total_tasks', 0)} tasks",
                                tool="create_remediation_plan"))
@@ -378,22 +398,29 @@ async def run_verification(
         emit_event(_make_event(project_id, "VERIFICATION_STARTED", "started",
                                "Re-verification started — analyzing updated documents"))
 
-        # Re-analyze all documents (including new uploads)
+        if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+            raise RuntimeError(
+                "AI provider is not configured on the server. "
+                "Add your Gemini key to backend/.env and restart the backend."
+            )
+
+        # Re-analyze all documents (including new uploads) in a worker thread
         current_tool = "analyze_documents"
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Analyzing updated document set", tool="analyze_documents"))
         docs_json = json.dumps(all_documents)
-        updated_analyses = analyze_documents(docs_json)
+        updated_analyses = await asyncio.to_thread(analyze_documents, docs_json)
         analyses = updated_analyses.get("analyses", [])
         emit_event(_make_event(project_id, "TOOL_COMPLETED", "completed",
                                f"Analyzed {len(analyses)} documents (including new uploads)",
                                tool="analyze_documents"))
 
-        # Run verification
+        # Run verification in a worker thread
         current_tool = "verify_compliance"
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Verifying compliance against all requirements", tool="verify_compliance"))
-        verification = verify_compliance(
+        verification = await asyncio.to_thread(
+            verify_compliance,
             json.dumps(requirements),
             json.dumps(analyses),
             json.dumps(previous_gaps),
@@ -412,6 +439,7 @@ async def run_verification(
 
     except Exception as e:
         safe_message = _sanitize_error(str(e))
+        logger.error("Verification agent failed (%s): %s", type(e).__name__, safe_message)
         emit_event(_make_event(
             project_id, "AGENT_ERROR", "error",
             f"Verification failed: {safe_message}",

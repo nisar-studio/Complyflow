@@ -14,15 +14,21 @@ Provides:
 from __future__ import annotations
 
 import json
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
 from app.agent.agent import _sanitize_error, run_compliance_analysis, run_verification
+from app.services.summary_service import generate_executive_summary
 from app.api._shared import _emit_factory, _get_storage
+from app.services.document_service import DocumentService
+from app.core.config import get_settings
 from app.services.auth_service import (
     get_project_member_context,
     require_permission,
@@ -51,6 +57,139 @@ async def _load_evidence_documents(storage: StorageInterface, project_id: str) -
         for d in docs
         if d.get("text", "").strip()
     ]
+
+
+async def _check_evidence_expiration(
+    storage: StorageInterface,
+    project_id: str,
+    emit_event=None,
+) -> tuple[list[dict], list[dict]]:
+    """Check all current evidence documents for expiration.
+    
+    Returns:
+        (expiration_gaps, expiration_tasks) — deterministic gaps/tasks for
+        expired evidence, using existing issue/task persistence.
+    
+    This function:
+    1. Queries ALL current evidence documents via list_evidence_lifecycle
+       (which correctly resolves doc_id from the documents table)
+    2. Creates deterministic expired_evidence gaps for expired docs
+    3. Creates deterministic remediation tasks for expired docs
+    4. Generates EVIDENCE_EXPIRED / EVIDENCE_EXPIRING_SOON notifications
+    
+    Uses ON CONFLICT DO UPDATE so repeated analysis does not duplicate.
+    """
+    now = datetime.now(timezone.utc)
+    threshold_days = 30
+    expiration_gaps = []
+    expiration_tasks = []
+    
+    # Use list_evidence_lifecycle which correctly queries the documents table
+    # and resolves doc_id, name, and computes expiration status dynamically
+    lifecycle = await storage.list_evidence_lifecycle(project_id)
+    
+    for item in lifecycle:
+        doc_id = item.get("doc_id", "")
+        doc_name = item.get("name", doc_id)
+        expires_at = item.get("expires_at")
+        version_number = item.get("current_version", 1)
+        status = item.get("status", "NO_EXPIRATION")
+        
+        if status == "EXPIRED":
+            # Create deterministic gap and task
+            gap_id = f"expired_evidence:{project_id}:{doc_id}:v{version_number}"
+            task_id = f"expired_evidence:{project_id}:{doc_id}:v{version_number}"
+            
+            gap = {
+                "gap_id": gap_id,
+                "gap_type": "expired_evidence",
+                "severity": "HIGH",
+                "description": f"Evidence '{doc_name}' (v{version_number}) has expired.",
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "version_number": version_number,
+                "expires_at": expires_at,
+            }
+            expiration_gaps.append(gap)
+            
+            task = {
+                "task_id": task_id,
+                "title": f"Renew expired evidence: {doc_name}",
+                "severity": "HIGH",
+                "required_action": f"Upload a renewed version of '{doc_name}' to restore compliance.",
+                "status": "OPEN",
+                "related_gap_id": gap_id,
+                "document_id": doc_id,
+                "document_name": doc_name,
+                "version_number": version_number,
+                "expires_at": expires_at,
+            }
+            expiration_tasks.append(task)
+            
+            # Generate notification for all project members
+            members = await storage.list_project_members(project_id)
+            for member in members:
+                member_id = member.get("user_id")
+                if member_id:
+                    await storage.save_notification(
+                        user_id=member_id,
+                        notification={
+                            "notification_id": f"evidence_expired:{project_id}:{doc_id}:v{version_number}:{member_id}",
+                            "project_id": project_id,
+                            "type": "EVIDENCE_EXPIRED",
+                            "title": "Evidence Expired",
+                            "message": f"Evidence '{doc_name}' (v{version_number}) has expired.",
+                            "metadata": {
+                                "document_id": doc_id,
+                                "document_name": doc_name,
+                                "version_number": version_number,
+                                "expires_at": expires_at,
+                            },
+                        },
+                    )
+            
+            # Record audit event
+            await record_audit_event(
+                storage=storage,
+                project_id=project_id,
+                event_type="EVIDENCE_EXPIRED",
+                actor_type="SYSTEM",
+                document_id=doc_id,
+                summary=f"Evidence '{doc_name}' (v{version_number}) has expired.",
+                metadata={"document_id": doc_id, "version_number": version_number, "expires_at": expires_at},
+                emit_event=emit_event,
+            )
+        
+        elif status == "EXPIRING_SOON":
+            # Create notification only (no gap/task yet)
+            members = await storage.list_project_members(project_id)
+            for member in members:
+                member_id = member.get("user_id")
+                if member_id:
+                    await storage.save_notification(
+                        user_id=member_id,
+                        notification={
+                            "notification_id": f"evidence_expiring:{project_id}:{doc_id}:v{version_number}:{member_id}",
+                            "project_id": project_id,
+                            "type": "EVIDENCE_EXPIRING_SOON",
+                            "title": "Evidence Expiring Soon",
+                            "message": f"Evidence '{doc_name}' (v{version_number}) expires on {expires_at}.",
+                            "metadata": {
+                                "document_id": doc_id,
+                                "document_name": doc_name,
+                                "version_number": version_number,
+                                "expires_at": expires_at,
+                            },
+                        },
+                    )
+    
+    # Persist expiration gaps and tasks using existing ON CONFLICT DO UPDATE
+    if expiration_gaps:
+        await storage.save_issues(project_id, expiration_gaps)
+    if expiration_tasks:
+        await storage.save_tasks(project_id, expiration_tasks)
+    
+    return expiration_gaps, expiration_tasks
 
 
 # ── Analysis ───────────────────────────────────────────────────────
@@ -125,12 +264,32 @@ async def _run_analysis_task(
         matches = results.get("matches", [])
         gaps = results.get("gaps", [])
         tasks = results.get("tasks", [])
-        doc_names = [d.get("name", "unknown") for d in evidence_docs]
+        
+        # Build document references with version provenance
+        doc_names = []
+        doc_versions = []
+        for d in evidence_docs:
+            doc_name = d.get("name", "unknown")
+            doc_id = d.get("doc_id", doc_name.split(".")[0] if "." in doc_name else doc_name)
+            doc_ver = d.get("version_number", 1)
+            doc_names.append(doc_name)
+            doc_versions.append({
+                "document_name": doc_name,
+                "document_id": doc_id,
+                "version_number": doc_ver,
+            })
 
         await storage.save_requirements(project_id, reqs)
         await storage.save_matches(project_id, matches)
         await storage.save_issues(project_id, gaps)
         await storage.save_tasks(project_id, tasks)
+
+        # Check all evidence documents for expiration (independent of AI matching)
+        expiration_gaps, expiration_tasks = await _check_evidence_expiration(
+            storage, project_id, emit_event=emit_event
+        )
+        gaps.extend(expiration_gaps)
+        tasks.extend(expiration_tasks)
 
         # Record gap and conflict events
         for m in matches:
@@ -197,6 +356,20 @@ async def _run_analysis_task(
         fw_name = proj_meta.get("active_framework_name") or (reqs[0].get("framework_name") if reqs else "Built-in Framework")
         fw_ver = proj_meta.get("active_framework_version") or (reqs[0].get("framework_version") if reqs else "1.0")
 
+        # Generate executive summary BEFORE snapshot finalization
+        executive_summary = None
+        try:
+            proj_obj_for_name = await storage.get_project(project_id)
+            proj_name = (proj_obj_for_name or {}).get("name", project_id)
+            executive_summary = generate_executive_summary(
+                verification_result=results,
+                project_name=proj_name,
+            )
+        except Exception as summary_err:
+            safe_summary_err = _sanitize_error(str(summary_err))
+            logger.warning(f"Executive summary generation failed for {project_id}: {safe_summary_err}")
+            executive_summary = None
+
         # Save immutable Run 1 Snapshot
         initial_snapshot = {
             "trigger": "INITIAL_ANALYSIS",
@@ -212,11 +385,13 @@ async def _run_analysis_task(
             "issues_snapshot": gaps,
             "tasks_snapshot": tasks,
             "documents_used": doc_names,
+            "document_versions": doc_versions,
             "resolved_gaps": [],
             "remaining_gaps": [g.get("gap_id") for g in gaps if g.get("gap_id")],
             "summary": f"Initial compliance analysis completed. Score: {score}% with {len(gaps)} gap(s) identified.",
+            "executive_summary": executive_summary,
         }
-        await storage.save_verification_run(project_id, initial_snapshot)
+        await storage.save_verification_run_with_supersession(project_id, initial_snapshot)
 
 
         await record_audit_event(
@@ -229,6 +404,19 @@ async def _run_analysis_task(
             metadata={"compliance_score": score, "overall_status": status, "run_id": "run_1"},
             emit_event=emit_event,
         )
+
+        # Record executive summary generation audit event
+        if executive_summary is not None:
+            await record_audit_event(
+                storage=storage,
+                project_id=project_id,
+                event_type="SUMMARY_GENERATED",
+                actor_type="AI_AGENT",
+                run_id="run_1",
+                summary="Executive summary generated for initial analysis.",
+                metadata={"run_id": "run_1", "has_summary": True},
+                emit_event=emit_event,
+            )
 
     except Exception as e:
         safe_msg = _sanitize_error(str(e))
@@ -315,7 +503,20 @@ async def _run_verification_task(
         all_gaps = await storage.get_issues(project_id)
         open_gaps = [g for g in all_gaps if g.get("gap_id") in remaining_gap_ids]
         tasks = await storage.get_tasks(project_id)
-        doc_names = [d.get("name", "unknown") for d in all_documents]
+        
+        # Build document references with version provenance
+        doc_names = []
+        doc_versions = []
+        for d in all_documents:
+            doc_name = d.get("name", "unknown")
+            doc_id = d.get("doc_id", doc_name.split(".")[0] if "." in doc_name else doc_name)
+            doc_ver = d.get("version_number", 1)
+            doc_names.append(doc_name)
+            doc_versions.append({
+                "document_name": doc_name,
+                "document_id": doc_id,
+                "version_number": doc_ver,
+            })
         # Extract framework metadata from project
         proj_obj = await storage.get_project(project_id)
         proj_meta = {}
@@ -328,6 +529,19 @@ async def _run_verification_task(
         fw_id = proj_meta.get("active_framework_id") or (requirements[0].get("framework_id") if requirements else None)
         fw_name = proj_meta.get("active_framework_name") or (requirements[0].get("framework_name") if requirements else "Built-in Framework")
         fw_ver = proj_meta.get("active_framework_version") or (requirements[0].get("framework_version") if requirements else "1.0")
+
+        # Generate executive summary BEFORE snapshot finalization
+        executive_summary = None
+        try:
+            proj_name = (await storage.get_project(project_id) or {}).get("name", project_id)
+            executive_summary = generate_executive_summary(
+                verification_result=result,
+                project_name=proj_name,
+            )
+        except Exception as summary_err:
+            safe_summary_err = _sanitize_error(str(summary_err))
+            logger.warning(f"Executive summary generation failed for {project_id}: {safe_summary_err}")
+            executive_summary = None
 
         verification_snapshot = {
             "trigger": "REMEDIATION_VERIFICATION",
@@ -343,14 +557,22 @@ async def _run_verification_task(
             "issues_snapshot": open_gaps,
             "tasks_snapshot": tasks,
             "documents_used": doc_names,
+            "document_versions": doc_versions,
             "resolved_gaps": result.get("resolved_gaps", []),
             "remaining_gaps": remaining_gap_ids,
             "summary": result.get("summary", "Verification audit completed."),
+            "executive_summary": executive_summary,
         }
 
-        run_id = await storage.save_verification_run(project_id, verification_snapshot)
+        # Atomically create verification run + supersede prior approval requests
+        run_id = await storage.save_verification_run_with_supersession(project_id, verification_snapshot)
 
         await storage.save_matches(project_id, matches)
+
+        # Check all evidence documents for expiration (independent of AI matching)
+        expiration_gaps, expiration_tasks = await _check_evidence_expiration(
+            storage, project_id, emit_event=emit_event
+        )
 
         score = result.get("compliance_score", 0.0)
         status = result.get("overall_status", "ACTION_REQUIRED")
@@ -358,7 +580,7 @@ async def _run_verification_task(
             "status": status,
             "compliance_score": score,
             "overall_status": status,
-            "issues_count": len(remaining_gap_ids),
+            "issues_count": len(remaining_gap_ids) + len(expiration_gaps),
         })
 
         await record_audit_event(
@@ -371,6 +593,19 @@ async def _run_verification_task(
             metadata={"compliance_score": score, "overall_status": status, "run_id": run_id},
             emit_event=emit_event,
         )
+
+        # Record executive summary generation audit event
+        if executive_summary is not None:
+            await record_audit_event(
+                storage=storage,
+                project_id=project_id,
+                event_type="SUMMARY_GENERATED",
+                actor_type="AI_AGENT",
+                run_id=run_id,
+                summary=f"Executive summary generated for verification run {run_id}.",
+                metadata={"run_id": run_id, "has_summary": True},
+                emit_event=emit_event,
+            )
 
         # Generate notifications for all project members
         members = await storage.list_project_members(project_id)

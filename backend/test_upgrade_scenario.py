@@ -353,7 +353,7 @@ class TestV1UpgradeScenario:
 
             # Verify schema_migrations recorded
             mig_count = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
-            assert mig_count == 3
+            assert mig_count == 6  # Updated for migrations 004, 005, 006 (approval_workflow)
 
             # Verify migration details
             migs = conn.execute(
@@ -371,7 +371,7 @@ class TestV1UpgradeScenario:
 
             # Step 7: Verify status
             status = _run(get_migration_status(db_path))
-            assert status["applied_count"] == 3
+            assert status["applied_count"] == 6  # Updated for migrations 004, 005, 006 (approval_workflow)
             assert status["pending_count"] == 0
 
             # Step 8: Final data integrity check

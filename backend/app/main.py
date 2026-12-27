@@ -33,6 +33,18 @@ logger = logging.getLogger("complyflow.main")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Startup and shutdown lifecycle management."""
+    # 0. Sync .env settings into os.environ so Google ADK and agent tools see them
+    if settings.app_env and not os.environ.get("APP_ENV"):
+        os.environ["APP_ENV"] = settings.app_env
+    if settings.gemini_api_key and not os.environ.get("GEMINI_API_KEY"):
+        os.environ["GEMINI_API_KEY"] = settings.gemini_api_key
+    if settings.gemini_model and not os.environ.get("GEMINI_MODEL"):
+        os.environ["GEMINI_MODEL"] = settings.gemini_model
+    logger.info(
+        f"AI provider status: configured={bool(os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY'))}, "
+        f"model={os.environ.get('GEMINI_MODEL', settings.gemini_model)}"
+    )
+
     # 1. Validate production configuration (raises ValueError on critical failures)
     if settings.is_production():
         try:

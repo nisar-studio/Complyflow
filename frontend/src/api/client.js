@@ -1,10 +1,13 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? '' : 'http://localhost:8000');
 
 const client = axios.create({
   baseURL: `${API_BASE_URL}/api`,
   withCredentials: true,
+  withXSRFToken: true,
   xsrfCookieName: 'complyflow_csrf',
   xsrfHeaderName: 'X-CSRF-Token',
   headers: {
@@ -337,6 +340,34 @@ export const api = {
     return res.data;
   },
 
+  // ── Document Versioning ──────────────────────────────
+  getDocumentVersions: async (projectId, docId) => {
+    const res = await client.get(`/projects/${projectId}/documents/${encodeURIComponent(docId)}/versions`);
+    return res.data.versions;
+  },
+
+  getDocumentVersion: async (projectId, docId, versionNumber) => {
+    const res = await client.get(`/projects/${projectId}/documents/${encodeURIComponent(docId)}/versions/${versionNumber}`);
+    return res.data.version;
+  },
+
+  // ── Evidence Lifecycle ────────────────────────────────
+  getEvidenceLifecycle: async (projectId) => {
+    const res = await client.get(`/projects/${projectId}/evidence-lifecycle`);
+    return res.data.documents;
+  },
+
+  getExpiringEvidence: async (projectId, thresholdDays = 30) => {
+    const res = await client.get(`/projects/${projectId}/evidence-lifecycle/expiring`, { params: { threshold_days: thresholdDays } });
+    return res.data;
+  },
+
+  // ── Cross-Project Search ─────────────────────────────
+  search: async (query, type = 'all', limit = 20, offset = 0) => {
+    const res = await client.get('/search', { params: { q: query, type, limit, offset } });
+    return res.data;
+  },
+
   // ── Remediation Task Status ────────────────────────────
   updateTaskStatus: async (projectId, taskId, status) => {
     const res = await client.put(`/projects/${projectId}/tasks/${taskId}/status`, { status });
@@ -406,6 +437,39 @@ export const api = {
 
   getPortfolioAnalytics: async () => {
     const res = await client.get('/analytics/portfolio');
+    return res.data;
+  },
+
+  // ── Approval Workflow ─────────────────────────────────
+  submitApproval: async (projectId, runId) => {
+    const res = await client.post(`/projects/${projectId}/approvals`, { run_id: runId });
+    return res.data;
+  },
+
+  approveApproval: async (projectId, runId, reason = '') => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/approve`, { reason });
+    return res.data;
+  },
+
+  rejectApproval: async (projectId, runId, reason) => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/reject`, { reason });
+    return res.data;
+  },
+
+  withdrawApproval: async (projectId, runId) => {
+    const res = await client.post(`/projects/${projectId}/approvals/${runId}/withdraw`);
+    return res.data;
+  },
+
+  listApprovals: async (projectId, runId = null) => {
+    const params = {};
+    if (runId) params.run_id = runId;
+    const res = await client.get(`/projects/${projectId}/approvals`, { params });
+    return res.data;
+  },
+
+  getCurrentApproval: async (projectId) => {
+    const res = await client.get(`/projects/${projectId}/approvals/current`);
     return res.data;
   },
 };

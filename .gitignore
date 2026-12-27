@@ -15,6 +15,8 @@ env/
 
 # Secrets — NEVER COMMIT THESE
 .env
+.env.*
+!.env.example
 *.json
 !package.json
 !package-lock.json
@@ -42,3 +44,6 @@ uploads/
 *.sqlite3
 *.db-wal
 *.db-shm
+
+# Local tooling state
+.freebuff/

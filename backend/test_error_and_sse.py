@@ -134,3 +134,51 @@ def test_health_probe_does_not_leak_secrets():
     assert isinstance(data["gemini_configured"], bool)
     assert "api_key" not in str(data).lower()
     assert "secret" not in str(data).lower()
+
+
+@pytest.mark.asyncio
+async def test_missing_api_key_emits_clear_agent_error(monkeypatch):
+    from app.agent.agent import run_compliance_analysis
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+
+    events = []
+    with pytest.raises(RuntimeError, match="AI provider is not configured"):
+        await run_compliance_analysis(
+            project_id="missing-key-proj",
+            requirements_text="REQ-1: Test",
+            documents=[{"name": "doc.txt", "text": "sample"}],
+            emit_event=events.append,
+        )
+
+    error_events = [e for e in events if e.get("type") == "AGENT_ERROR"]
+    assert len(error_events) == 1
+    msg = error_events[0]["summary"].lower()
+    assert "not configured" in msg
+    assert "sensitive data" not in msg
+
+
+@pytest.mark.asyncio
+async def test_lifespan_syncs_env_ai_settings(monkeypatch, tmp_path):
+    import os
+    from app.main import app, lifespan
+    import app.main as main_module
+    import app.services.storage as storage_module
+
+    orig_storage = storage_module._storage_instance
+    storage_module._storage_instance = storage_module.SQLiteStorageService(
+        db_path=str(tmp_path / "lifespan.db")
+    )
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    monkeypatch.setattr(main_module.settings, "gemini_api_key", "test-key-from-dotenv")
+    monkeypatch.setattr(main_module.settings, "gemini_model", "gemini-2.5-flash")
+    monkeypatch.setattr(main_module.settings, "database_path", str(tmp_path / "lifespan.db"))
+
+    try:
+        async with lifespan(app):
+            assert os.environ.get("GEMINI_API_KEY") == "test-key-from-dotenv"
+            assert os.environ.get("GEMINI_MODEL") == "gemini-2.5-flash"
+    finally:
+        storage_module._storage_instance = orig_storage

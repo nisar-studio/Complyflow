@@ -7,15 +7,15 @@ function MiniBarChart({ data, maxVal }) {
   if (!data || data.length === 0) return <p className="text-xs text-slate-500">No data</p>;
   const max = maxVal || Math.max(...data.map(d => d.value), 1);
   return (
-    <div className="flex items-end gap-1 h-20">
+    <div className="flex items-end gap-1.5 h-24 pt-2">
       {data.map((d, i) => (
         <div key={i} className="flex flex-col items-center gap-1 flex-1 min-w-0" title={`${d.label}: ${d.value}`}>
-          <span className="text-[10px] font-mono text-slate-400">{d.value}</span>
+          <span className="text-[10px] font-mono font-semibold text-slate-600">{d.value}</span>
           <div
-            className="w-full rounded-t transition-all duration-300"
+            className="w-full max-w-[48px] rounded-t-md transition-all duration-300"
             style={{
-              height: `${Math.max((d.value / max) * 60, 2)}px`,
-              backgroundColor: d.color || '#2563eb',
+              height: `${Math.max((d.value / max) * 60, 3)}px`,
+              backgroundColor: d.color || '#0b5f59',
             }}
           />
           <span className="text-[9px] font-mono text-slate-500 truncate w-full text-center">{d.label}</span>
@@ -25,21 +25,21 @@ function MiniBarChart({ data, maxVal }) {
   );
 }
 
-// ── Score Trend Line (pure CSS) ─────────────────────────────
+// ── Score Trend Line (pure SVG) ─────────────────────────────
 function ScoreTrendLine({ data }) {
   if (!data || data.length === 0) return <p className="text-xs text-slate-500">No verification runs yet</p>;
   return (
-    <div className="relative h-24 w-full">
+    <div className="relative h-28 w-full pb-4">
       <svg className="w-full h-full" viewBox={`0 0 ${Math.max(data.length * 50, 100)} 100`} preserveAspectRatio="none">
         {/* Grid lines */}
         {[0, 25, 50, 75, 100].map(v => (
-          <line key={v} x1="0" y1={100 - v} x2="100%" y2={100 - v} stroke="#334155" strokeWidth="0.5" strokeDasharray="2,4" />
+          <line key={v} x1="0" y1={100 - v} x2="100%" y2={100 - v} stroke="#e2e8f0" strokeWidth="0.75" strokeDasharray="2,4" />
         ))}
         {/* Polyline */}
         <polyline
           fill="none"
-          stroke="#2563eb"
-          strokeWidth="2"
+          stroke="#0b5f59"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           points={data.map((d, i) => {
@@ -54,7 +54,7 @@ function ScoreTrendLine({ data }) {
           const y = 100 - d.score;
           return (
             <g key={i}>
-              <circle cx={`${x}%`} cy={y} r="3" fill="#2563eb" stroke="#0f172a" strokeWidth="1.5" />
+              <circle cx={`${x}%`} cy={y} r="3.5" fill="#0b5f59" stroke="#fffdf9" strokeWidth="1.5" />
               <title>Run #{d.run_number}: {d.score}%</title>
             </g>
           );
@@ -84,29 +84,34 @@ function StatusRing({ segments, size = 64 }) {
   const gradient = `conic-gradient(${gradientParts.join(', ')})`;
   return (
     <div
-      className="rounded-full flex items-center justify-center"
+      className="rounded-full flex items-center justify-center shadow-inner"
       style={{
         width: size,
         height: size,
         background: gradient,
       }}
     >
-      <div className="rounded-full bg-slate-900 flex items-center justify-center" style={{ width: size - 10, height: size - 10 }}>
-        <span className="text-xs font-mono font-bold text-white">{total}</span>
+      <div className="rounded-full bg-white flex items-center justify-center shadow-sm" style={{ width: size - 10, height: size - 10 }}>
+        <span className="text-xs font-mono font-bold text-slate-900">{total}</span>
       </div>
     </div>
   );
 }
 
 // ── Stat Card ───────────────────────────────────────────────
-function StatCard({ icon: Icon, label, value, sub, color = 'text-white' }) {
+function StatCard({ icon: Icon, label, value, sub, color = 'text-slate-900' }) {
+  const isHex = typeof color === 'string' && color.startsWith('#');
   return (
-    <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-3">
-      {Icon && <Icon className={`w-5 h-5 shrink-0`} style={{ color: color === 'text-white' ? '#94a3b8' : color }} />}
-      <div>
-        <p className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">{label}</p>
-        <p className={`text-lg font-bold font-mono ${color}`}>{value}</p>
-        {sub && <p className="text-[10px] text-slate-500">{sub}</p>}
+    <div className="p-4 rounded-xl bg-canvas-card border border-canvas-border shadow-card flex items-center gap-3.5">
+      {Icon && (
+        <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 shrink-0">
+          <Icon className="w-5 h-5" style={{ color: isHex ? color : '#0b5f59' }} />
+        </div>
+      )}
+      <div className="min-w-0">
+        <p className="text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-wider">{label}</p>
+        <p className={`text-xl font-bold font-mono ${isHex ? '' : color}`} style={isHex ? { color } : undefined}>{value}</p>
+        {sub && <p className="text-[10px] text-slate-500 truncate">{sub}</p>}
       </div>
     </div>
   );
@@ -115,11 +120,11 @@ function StatCard({ icon: Icon, label, value, sub, color = 'text-white' }) {
 // ── Legend Item ──────────────────────────────────────────────
 function Legend({ items }) {
   return (
-    <div className="flex flex-wrap gap-3 mt-2">
+    <div className="flex flex-wrap gap-3 mt-3 pt-2.5 border-t border-slate-100">
       {items.map((item, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: item.color }} />
-          <span className="text-[10px] text-slate-400">{item.label}: {item.value}</span>
+          <span className="text-[11px] text-slate-600 font-medium">{item.label}: <span className="font-mono font-semibold text-slate-900">{item.value}</span></span>
         </div>
       ))}
     </div>
@@ -152,17 +157,17 @@ export default function AnalyticsDashboard({ projectId }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="w-6 h-6 border-2 border-brand-400/30 border-t-brand-400 rounded-full animate-spin" />
+      <div className="flex items-center justify-center py-12 bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
+        <div className="w-6 h-6 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/60 text-red-300 text-xs">
-        <AlertTriangle className="w-4 h-4 inline mr-2" />
-        {error}
+      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+        <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+        <span>{error}</span>
       </div>
     );
   }
@@ -175,45 +180,47 @@ export default function AnalyticsDashboard({ projectId }) {
   const reqChartData = requirement_status ? Object.entries(requirement_status.ai_baseline || {}).map(([k, v]) => ({
     label: k.slice(0, 6),
     value: v,
-    color: k === 'SATISFIED' ? '#059669' : k === 'MISSING' ? '#dc2626' : k === 'CONFLICT' ? '#7c3aed' : k === 'PARTIAL' ? '#d97706' : '#475569',
+    color: k === 'SATISFIED' ? '#059669' : k === 'MISSING' ? '#d97706' : k === 'CONFLICT' ? '#7c3aed' : k === 'PARTIAL' ? '#0284c7' : '#64748b',
   })) : [];
 
   const issueChartData = issue_severity ? Object.entries(issue_severity.by_severity || {}).map(([k, v]) => ({
     label: k.slice(0, 6),
     value: v,
-    color: k === 'CRITICAL' ? '#dc2626' : k === 'HIGH' ? '#ea580c' : k === 'MEDIUM' ? '#d97706' : '#475569',
+    color: k === 'CRITICAL' ? '#dc2626' : k === 'HIGH' ? '#ea580c' : k === 'MEDIUM' ? '#d97706' : '#64748b',
   })) : [];
 
   const taskStatusData = task_status ? Object.entries(task_status.by_status || {}).map(([k, v]) => ({
     label: k.slice(0, 6),
     value: v,
-    color: k === 'RESOLVED' ? '#059669' : '#dc2626',
+    color: k === 'RESOLVED' ? '#059669' : '#d97706',
   })) : [];
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-brand-400" />
-          <h3 className="text-lg font-bold text-white">Enterprise Compliance Analytics</h3>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-brand-50 border border-brand-200 text-brand-700">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+          <h3 className="text-lg font-display font-bold text-slate-900">Enterprise Compliance Analytics</h3>
         </div>
         <button
           onClick={loadAnalytics}
-          className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors"
+          className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-colors"
         >
           Refresh
         </button>
       </div>
 
       {/* Key Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <StatCard
           icon={Shield}
           label="Current Score"
           value={`${Math.round(analytics.current_score || 0)}%`}
           sub={analytics.overall_status}
-          color={analytics.current_score >= 80 ? '#059669' : analytics.current_score >= 50 ? '#d97706' : '#dc2626'}
+          color={analytics.current_score >= 80 ? '#059669' : analytics.current_score >= 50 ? '#b45309' : '#dc2626'}
         />
         <StatCard
           icon={TrendingUp}
@@ -238,16 +245,16 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Score Trend */}
       {score_trend && score_trend.length > 0 && (
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-brand-400" />
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-brand-600" />
             Compliance Score Trend
           </h4>
           <ScoreTrendLine data={score_trend} />
-          <div className="flex gap-4 mt-3 text-[10px] font-mono text-slate-500">
+          <div className="flex flex-wrap gap-4 mt-3 text-[11px] font-mono text-slate-500">
             {score_trend.map(s => (
               <span key={s.run_number}>
-                Run #{s.run_number}: <span className="text-white">{s.score}%</span> ({s.trigger?.replace('_', ' ')})
+                Run #{s.run_number}: <span className="text-slate-900 font-semibold">{s.score}%</span> ({s.trigger?.replace('_', ' ')})
               </span>
             ))}
           </div>
@@ -257,28 +264,28 @@ export default function AnalyticsDashboard({ projectId }) {
       {/* Two-column: Requirements + Issues */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Requirement Status */}
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3">Requirement Status</h4>
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3">Requirement Status</h4>
           <MiniBarChart data={reqChartData} />
           <Legend items={reqChartData.map(d => ({ color: d.color, label: d.label, value: d.value }))} />
           {requirement_status?.has_overrides && (
-            <p className="text-[10px] text-blue-400 mt-2">
+            <p className="text-[11px] font-medium text-sky-700 mt-2">
               ✓ {requirement_status.override_count} auditor override(s) applied
             </p>
           )}
         </div>
 
         {/* Issue Severity */}
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3">Issue Severity Distribution</h4>
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3">Issue Severity Distribution</h4>
           <MiniBarChart data={issueChartData} />
           <Legend items={issueChartData.map(d => ({ color: d.color, label: d.label, value: d.value }))} />
           {issue_severity?.by_gap_type && Object.keys(issue_severity.by_gap_type).length > 0 && (
-            <div className="mt-2">
-              <p className="text-[10px] text-slate-400 mb-1">Gap Types:</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="mt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Gap Types:</p>
+              <div className="flex flex-wrap gap-1.5">
                 {Object.entries(issue_severity.by_gap_type).map(([type, count]) => (
-                  <span key={type} className="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                  <span key={type} className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700">
                     {type.replace(/_/g, ' ')}: {count}
                   </span>
                 ))}
@@ -291,9 +298,9 @@ export default function AnalyticsDashboard({ projectId }) {
       {/* Two-column: Tasks + Audit */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Task Status */}
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-            <Clock className="w-4 h-4 text-brand-400" />
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-brand-600" />
             Remediation Tasks
           </h4>
           <MiniBarChart data={taskStatusData} />
@@ -301,9 +308,9 @@ export default function AnalyticsDashboard({ projectId }) {
           {task_status?.by_severity && (
             <div className="mt-3 grid grid-cols-4 gap-2">
               {Object.entries(task_status.by_severity).map(([sev, count]) => (
-                <div key={sev} className="text-center p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                  <span className="text-[10px] font-mono text-slate-400 block">{sev}</span>
-                  <span className="text-sm font-bold text-white">{count}</span>
+                <div key={sev} className="text-center p-2 rounded-lg bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] font-mono text-slate-500 block">{sev}</span>
+                  <span className="text-sm font-bold font-mono text-slate-900">{count}</span>
                 </div>
               ))}
             </div>
@@ -311,40 +318,46 @@ export default function AnalyticsDashboard({ projectId }) {
         </div>
 
         {/* Audit Activity */}
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-brand-400" />
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <BarChart3 className="w-4 h-4 text-brand-600" />
             Audit Activity
           </h4>
           {audit_summary?.by_actor_type && (
             <div className="space-y-2">
               {Object.entries(audit_summary.by_actor_type).map(([actor, count]) => (
-                <div key={actor} className="flex items-center justify-between">
-                  <span className="text-xs text-slate-400">{actor.replace(/_/g, ' ')}</span>
-                  <span className="text-xs font-mono text-white">{count}</span>
+                <div key={actor} className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-100">
+                  <span className="text-slate-600 font-medium">{actor.replace(/_/g, ' ')}</span>
+                  <span className="font-mono font-bold text-slate-900">{count}</span>
                 </div>
               ))}
             </div>
           )}
           {audit_summary?.by_severity && (
-            <div className="mt-3 pt-3 border-t border-slate-800">
-              <p className="text-[10px] text-slate-400 mb-2">By Severity:</p>
-              <div className="flex gap-2">
+            <div className="mt-3 pt-3 border-t border-slate-100">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">By Severity:</p>
+              <div className="flex flex-wrap gap-2">
                 {Object.entries(audit_summary.by_severity).map(([sev, count]) => (
-                  <span key={sev} className="text-[10px] font-mono px-2 py-0.5 rounded" style={{
-                    backgroundColor: sev === 'ERROR' ? '#dc262620' : sev === 'WARNING' ? '#d9770620' : '#33415520',
-                    color: sev === 'ERROR' ? '#f87171' : sev === 'WARNING' ? '#fbbf24' : '#94a3b8',
-                  }}>
+                  <span
+                    key={sev}
+                    className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md border ${
+                      sev === 'ERROR'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : sev === 'WARNING'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
+                  >
                     {sev}: {count}
                   </span>
                 ))}
               </div>
             </div>
           )}
-          <div className="mt-3 pt-3 border-t border-slate-800">
-            <div className="flex justify-between text-[10px]">
-              <span className="text-slate-400">Event Types</span>
-              <span className="text-white font-mono">{audit_summary?.by_event_type ? Object.keys(audit_summary.by_event_type).length : 0} types</span>
+          <div className="mt-3 pt-3 border-t border-slate-100">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-slate-500">Event Types</span>
+              <span className="text-slate-900 font-mono font-semibold">{audit_summary?.by_event_type ? Object.keys(audit_summary.by_event_type).length : 0} types</span>
             </div>
           </div>
         </div>
@@ -352,29 +365,29 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Remediation Effectiveness */}
       {remediation_effectiveness && remediation_effectiveness.total_runs > 0 && (
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3">Remediation Effectiveness</h4>
-          <div className="grid grid-cols-3 gap-4 mb-3">
-            <div className="text-center p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-xs text-slate-400 block">Resolved Gaps</span>
-              <span className="text-lg font-bold text-emerald-400">{remediation_effectiveness.total_resolved_gaps}</span>
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3">Remediation Effectiveness</h4>
+          <div className="grid grid-cols-3 gap-3 mb-3">
+            <div className="text-center p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span className="text-xs font-medium text-emerald-800 block">Resolved Gaps</span>
+              <span className="text-lg font-bold font-mono text-emerald-700">{remediation_effectiveness.total_resolved_gaps}</span>
             </div>
-            <div className="text-center p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-xs text-slate-400 block">Remaining Gaps</span>
-              <span className="text-lg font-bold text-amber-400">{remediation_effectiveness.total_remaining_gaps}</span>
+            <div className="text-center p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <span className="text-xs font-medium text-amber-800 block">Remaining Gaps</span>
+              <span className="text-lg font-bold font-mono text-amber-700">{remediation_effectiveness.total_remaining_gaps}</span>
             </div>
-            <div className="text-center p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Runs</span>
-              <span className="text-lg font-bold text-white">{remediation_effectiveness.total_runs}</span>
+            <div className="text-center p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-xs font-medium text-slate-600 block">Total Runs</span>
+              <span className="text-lg font-bold font-mono text-slate-900">{remediation_effectiveness.total_runs}</span>
             </div>
           </div>
           {remediation_effectiveness.gap_resolution_history?.length > 0 && (
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {remediation_effectiveness.gap_resolution_history.map(h => (
-                <div key={h.run_number} className="flex items-center gap-3 text-[10px] font-mono">
-                  <span className="text-slate-400 w-16">Run #{h.run_number}</span>
-                  <span className="text-emerald-400">✓ {h.resolved_count} resolved</span>
-                  <span className="text-amber-400">○ {h.remaining_count} remaining</span>
+                <div key={h.run_number} className="flex items-center gap-3 text-[11px] font-mono">
+                  <span className="text-slate-500 w-16">Run #{h.run_number}</span>
+                  <span className="text-emerald-700 font-semibold">✓ {h.resolved_count} resolved</span>
+                  <span className="text-amber-700 font-semibold">○ {h.remaining_count} remaining</span>
                 </div>
               ))}
             </div>
@@ -384,34 +397,34 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Auditor Override Impact */}
       {override_impact?.has_overrides && (
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-blue-500/20">
-          <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-400" />
+        <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <Users className="w-4 h-4 text-sky-600" />
             Auditor Override Impact
           </h4>
-          <div className="flex items-center gap-4 mb-3">
-            <div className="text-center px-4 py-2 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">AI Score</span>
-              <span className="text-lg font-mono font-bold text-white">{override_impact.ai_score}%</span>
+          <div className="flex flex-wrap items-center gap-3 mb-3">
+            <div className="text-center px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-semibold uppercase text-slate-500 block">AI Score</span>
+              <span className="text-lg font-mono font-bold text-slate-900">{override_impact.ai_score}%</span>
             </div>
-            <span className="text-slate-600">→</span>
-            <div className="text-center px-4 py-2 rounded-lg bg-slate-950/60 border border-blue-500/30">
-              <span className="text-[10px] text-blue-400 block">Adjusted</span>
-              <span className="text-lg font-mono font-bold text-blue-400">{override_impact.auditor_adjusted_score}%</span>
+            <span className="text-slate-400 font-bold">→</span>
+            <div className="text-center px-4 py-2 rounded-xl bg-sky-50 border border-sky-200">
+              <span className="text-[10px] font-semibold uppercase text-sky-700 block">Adjusted</span>
+              <span className="text-lg font-mono font-bold text-sky-700">{override_impact.auditor_adjusted_score}%</span>
             </div>
-            <span className={`text-xs font-mono font-bold flex items-center gap-1 ${override_impact.score_delta > 0 ? 'text-emerald-400' : override_impact.score_delta < 0 ? 'text-red-400' : 'text-slate-400'}`}>
+            <span className={`text-xs font-mono font-bold flex items-center gap-1 px-2.5 py-1 rounded-full border ${override_impact.score_delta > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : override_impact.score_delta < 0 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
               {override_impact.score_delta > 0 ? <ArrowUp className="w-3 h-3" /> : override_impact.score_delta < 0 ? <ArrowDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
               {override_impact.score_delta > 0 ? '+' : ''}{override_impact.score_delta}%
             </span>
           </div>
           {override_impact.overrides?.length > 0 && (
-            <div className="space-y-1 mt-2">
+            <div className="space-y-1.5 mt-2">
               {override_impact.overrides.map((o, i) => (
-                <div key={i} className="text-[10px] font-mono flex items-center gap-2">
-                  <span className="text-white font-bold">{o.requirement_id}</span>
+                <div key={i} className="text-[11px] font-mono flex items-center gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                  <span className="text-slate-900 font-bold">{o.requirement_id}</span>
                   <span className="text-slate-500">{o.original_status}</span>
-                  <span className="text-slate-600">→</span>
-                  <span className="text-blue-400 font-bold">{o.overridden_status}</span>
+                  <span className="text-slate-400">→</span>
+                  <span className="text-sky-700 font-bold">{o.overridden_status}</span>
                 </div>
               ))}
             </div>
@@ -421,26 +434,26 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Framework Coverage */}
       {framework_coverage?.framework_name && (
-        <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <h4 className="text-sm font-bold text-white mb-3">Framework Coverage</h4>
-          <div className="flex items-center gap-4">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
+          <h4 className="text-sm font-bold text-slate-900 mb-3">Framework Coverage</h4>
+          <div className="flex flex-wrap items-center gap-4">
             <div>
-              <span className="text-xs text-slate-400">Active Framework</span>
-              <p className="text-sm font-bold text-white">{framework_coverage.framework_name} v{framework_coverage.framework_version}</p>
+              <span className="text-xs text-slate-500">Active Framework</span>
+              <p className="text-sm font-bold text-slate-900">{framework_coverage.framework_name} v{framework_coverage.framework_version}</p>
             </div>
-            <div className="text-center px-4 py-2 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Coverage</span>
-              <span className="text-lg font-mono font-bold text-white">{framework_coverage.coverage_pct}%</span>
+            <div className="text-center px-4 py-2 rounded-xl bg-brand-50 border border-brand-200">
+              <span className="text-[10px] font-semibold uppercase text-brand-700 block">Coverage</span>
+              <span className="text-lg font-mono font-bold text-brand-700">{framework_coverage.coverage_pct}%</span>
             </div>
-            <div className="text-center px-4 py-2 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Requirements</span>
-              <span className="text-lg font-mono font-bold text-white">{framework_coverage.total_requirements}</span>
+            <div className="text-center px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] font-semibold uppercase text-slate-500 block">Requirements</span>
+              <span className="text-lg font-mono font-bold text-slate-900">{framework_coverage.total_requirements}</span>
             </div>
           </div>
           {framework_coverage.category_breakdown && Object.keys(framework_coverage.category_breakdown).length > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap gap-2">
+            <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
               {Object.entries(framework_coverage.category_breakdown).map(([cat, count]) => (
-                <span key={cat} className="text-[9px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                <span key={cat} className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700">
                   {cat}: {count}
                 </span>
               ))}
