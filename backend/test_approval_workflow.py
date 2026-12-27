@@ -1111,3 +1111,98 @@ def test_decision_history_immutable(approval_ctx):
         assert "decision_id" in d
         assert "action" in d
         assert "created_at" in d
+
+
+# ── Project Deletion Cleanup Tests ────────────────────────────────
+
+def test_delete_project_removes_approval_requests(approval_ctx):
+    """38. Deleting a project removes its approval_requests."""
+    storage = approval_ctx["storage"]
+    client = approval_ctx["client"]
+
+    # Create a separate project with approval data
+    proj_id = _run(storage.create_project({"name": "Delete Me", "status": "PENDING"}))
+    _run(storage.add_project_member(proj_id, "admin_user", Role.ADMIN.value))
+    run_id = _run(storage.save_verification_run(proj_id, {
+        "overall_status": "READY", "compliance_score": 100.0,
+        "satisfied_count": 10, "total_count": 10,
+    }))
+    _run(storage.save_approval_request(proj_id, run_id, {
+        "status": "PENDING", "submitted_by": "admin_user",
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+    }))
+
+    # Verify approval request exists
+    req = _run(storage.get_approval_request(proj_id, run_id))
+    assert req is not None
+
+    # Delete the project
+    _run(storage.delete_project(proj_id))
+
+    # Verify approval request is gone
+    req = _run(storage.get_approval_request(proj_id, run_id))
+    assert req is None, "delete_project() did not remove approval_requests"
+
+
+def test_delete_project_removes_approval_decisions(approval_ctx):
+    """39. Deleting a project removes its approval_decisions."""
+    storage = approval_ctx["storage"]
+
+    # Create a separate project with decision data
+    proj_id = _run(storage.create_project({"name": "Delete Me 2", "status": "PENDING"}))
+    _run(storage.add_project_member(proj_id, "admin_user", Role.ADMIN.value))
+    run_id = _run(storage.save_verification_run(proj_id, {
+        "overall_status": "READY", "compliance_score": 100.0,
+        "satisfied_count": 10, "total_count": 10,
+    }))
+    _run(storage.append_approval_decision(proj_id, run_id, {
+        "project_id": proj_id, "run_id": run_id,
+        "action": "SUBMITTED", "actor_id": "admin_user",
+        "actor_role": "ADMIN", "created_at": datetime.now(timezone.utc).isoformat(),
+    }))
+
+    # Verify decision exists
+    decisions = _run(storage.list_approval_decisions(proj_id))
+    assert len(decisions) == 1
+
+    # Delete the project
+    _run(storage.delete_project(proj_id))
+
+    # Verify decisions are gone
+    decisions = _run(storage.list_approval_decisions(proj_id))
+    assert len(decisions) == 0, "delete_project() did not remove approval_decisions"
+
+
+def test_delete_project_preserves_other_project_approval(approval_ctx):
+    """40. Deleting one project does not affect another project's approval data."""
+    storage = approval_ctx["storage"]
+    project_id = approval_ctx["project_id"]
+
+    # Count approval data in the main project before
+    requests_before = _run(storage.list_approval_requests(project_id))
+    decisions_before = _run(storage.list_approval_decisions(project_id))
+    count_requests = len(requests_before)
+    count_decisions = len(decisions_before)
+
+    # Create and delete a different project
+    other_proj = _run(storage.create_project({"name": "Other", "status": "PENDING"}))
+    _run(storage.add_project_member(other_proj, "admin_user", Role.ADMIN.value))
+    other_run = _run(storage.save_verification_run(other_proj, {
+        "overall_status": "READY", "compliance_score": 100.0,
+    }))
+    _run(storage.save_approval_request(other_proj, other_run, {
+        "status": "PENDING", "submitted_by": "admin_user",
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+    }))
+    _run(storage.append_approval_decision(other_proj, other_run, {
+        "project_id": other_proj, "run_id": other_run,
+        "action": "SUBMITTED", "actor_id": "admin_user",
+        "actor_role": "ADMIN", "created_at": datetime.now(timezone.utc).isoformat(),
+    }))
+    _run(storage.delete_project(other_proj))
+
+    # Verify main project data is unchanged
+    requests_after = _run(storage.list_approval_requests(project_id))
+    decisions_after = _run(storage.list_approval_decisions(project_id))
+    assert len(requests_after) == count_requests, "Main project requests changed"
+    assert len(decisions_after) == count_decisions, "Main project decisions changed"

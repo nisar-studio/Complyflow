@@ -1078,6 +1078,7 @@ class SQLiteStorageService(StorageInterface):
                 "remediation_uploads", "verification_runs",
                 "auditor_overrides", "auditor_notes", "audit_events",
                 "notifications",
+                "approval_requests", "approval_decisions",
             ]
             for table in tables:
                 if table in existing_tables:
