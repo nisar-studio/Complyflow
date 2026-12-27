@@ -3,7 +3,7 @@ import { CheckCircle2, Search, Filter, RotateCcw, AlertTriangle, AlertCircle, Un
 import TaskUploadPanel from "./TaskUploadPanel";
 import api from "../api/client";
 
-export default function RemediationList({ tasks = [], projectId, requirements = [], members = [] }) {
+export default function RemediationList({ tasks = [], projectId, requirements = [], members = [], isAnalyzing = false }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [severityFilter, setSeverityFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -330,11 +330,19 @@ export default function RemediationList({ tasks = [], projectId, requirements = 
 
       {/* TASK LIST */}
       {tasks.length === 0 ? (
+        isAnalyzing ? (
+          <div className="py-12 text-center text-slate-500">
+            <Clock className="w-10 h-10 mx-auto text-brand-600 mb-3 animate-pulse" />
+            <h4 className="text-base font-semibold text-slate-900">Compliance Analysis in Progress</h4>
+            <p className="text-xs text-slate-500 mt-1">Remediation tasks will appear here once the agent finishes evaluating your documents.</p>
+          </div>
+        ) : (
         <div className="py-12 text-center text-slate-500">
           <CheckCircle2 className="w-10 h-10 mx-auto text-emerald-600 mb-3" />
           <h4 className="text-base font-semibold text-slate-900">No Action Items Required!</h4>
           <p className="text-xs text-slate-500 mt-1">All compliance requirements have been fully satisfied.</p>
         </div>
+        )
       ) : filteredTasks.length === 0 ? (
         <div className="py-8 text-center text-slate-500 font-mono text-xs">
           No remediation tasks match your current filters.

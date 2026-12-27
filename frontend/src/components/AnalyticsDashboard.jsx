@@ -157,8 +157,9 @@ export default function AnalyticsDashboard({ projectId }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
+      <div className="flex flex-col items-center justify-center gap-3 py-12 bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         <div className="w-6 h-6 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
+        <p className="text-xs font-mono text-slate-500">Loading analytics...</p>
       </div>
     );
   }

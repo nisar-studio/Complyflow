@@ -25,7 +25,13 @@ function RequireAuth({ children }) {
 /** Redirect already-logged-in users away from auth pages */
 function GuestOnly({ children }) {
   const { user, loading } = useAuth();
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="min-h-screen cf-app-bg flex items-center justify-center">
+        <span className="w-8 h-8 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
+      </div>
+    );
+  }
   if (user) return <Navigate to="/dashboard" replace />;
   return children;
 }

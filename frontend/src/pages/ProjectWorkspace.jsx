@@ -183,15 +183,16 @@ export default function ProjectWorkspace() {
   const canUpload = projectRole === 'ADMIN' || projectRole === 'AUDITOR' || projectRole === 'REVIEWER';
 
   const tabs = [
-    { id: 'activity', label: 'Agent Workspace & Live Logs', icon: Sparkles },
+    { id: 'activity', label: 'Agent Workspace', icon: Sparkles },
     { id: 'results', label: `Compliance Results (${Math.round(score)}%)`, icon: CheckCircle2 },
     { id: 'remediation', label: `Remediation Plan (${tasks.length})`, icon: AlertTriangle },
-    { id: 'history', label: 'Verification History & Deltas', icon: History },
+    { id: 'history', label: 'Verification History', icon: History },
     { id: 'documents', label: 'Document & Evidence Library', icon: BookOpen },
     { id: 'audit', label: 'Audit Activity Log', icon: Clock },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'approval', label: 'Approval', icon: ShieldCheck },
   ];
+  const isAnalyzingNow = agentStatus === 'running' || project?.status === 'ANALYZING';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -278,21 +279,21 @@ export default function ProjectWorkspace() {
           </div>
 
           {/* Sleek Single-Line Underline Tab Bar */}
-          <div className="px-4 sm:px-6 border-t border-canvas-border/70 bg-canvas-soft/80 overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-1 min-w-max">
+          <div className="px-3 sm:px-5 border-t border-canvas-border/70 bg-canvas-soft/80 overflow-x-auto no-scrollbar">
+            <div className="flex items-center justify-between gap-0.5 min-w-max">
               {tabs.map(({ id, label, icon: Icon }) => {
                 const isActive = activeTab === id;
                 return (
                   <button
                     key={id}
                     onClick={() => setActiveTab(id)}
-                    className={`relative px-3.5 py-3 text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1.5 border-b-2 transition-colors ${
+                    className={`relative px-2 xl:px-2.5 py-2.5 text-[11px] xl:text-xs font-semibold whitespace-nowrap shrink-0 flex items-center gap-1 border-b-2 transition-colors ${
                       isActive
                         ? 'border-brand-600 text-brand-700'
                         : 'border-transparent text-slate-500 hover:text-slate-900'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-brand-600' : 'text-slate-400'}`} />
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-brand-600' : 'text-slate-400'}`} />
                     <span>{label}</span>
                   </button>
                 );
@@ -368,7 +369,7 @@ export default function ProjectWorkspace() {
               score={score}
               overallStatus={overallStatus}
               satisfiedCount={satisfiedCount}
-              totalCount={requirements.length || 12}
+              totalCount={requirements.length}
               missingCount={missingCount}
               conflictCount={conflictCount}
               aiScore={results?.ai_compliance_score}
@@ -382,6 +383,7 @@ export default function ProjectWorkspace() {
               overrides={results?.auditor_overrides || []}
               projectId={projectId}
               onOverrideUpdated={loadProjectData}
+              isAnalyzing={isAnalyzingNow}
             />
           </div>
         )}
@@ -393,6 +395,7 @@ export default function ProjectWorkspace() {
             projectId={projectId}
             requirements={results?.requirements || []}
             members={projectMembers}
+            isAnalyzing={isAnalyzingNow}
           />
         )}
 

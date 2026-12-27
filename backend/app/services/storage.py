@@ -939,7 +939,7 @@ class SQLiteStorageService(StorageInterface):
         project_id = project_data.get("project_id") or str(uuid.uuid4())
         now = self._now()
         project_data["project_id"] = project_id
-        project_data["user_id"] = self.USER_ID
+        project_data["user_id"] = project_data.get("user_id") or self.USER_ID
         project_data["created_at"] = now
         project_data["updated_at"] = now
 
@@ -954,7 +954,7 @@ class SQLiteStorageService(StorageInterface):
                 """,
                 (
                     project_id,
-                    self.USER_ID,
+                    project_data["user_id"],
                     project_data.get("name", "Untitled Project"),
                     project_data.get("status", "PENDING"),
                     project_data.get("compliance_score"),
@@ -3070,7 +3070,7 @@ class FirestoreStorageService(StorageInterface):
     async def create_project(self, project_data: Dict[str, Any]) -> str:
         ref = self._db.collection("projects").document()
         project_data["project_id"] = ref.id
-        project_data["user_id"] = self.USER_ID
+        project_data["user_id"] = project_data.get("user_id") or self.USER_ID
         now = datetime.now(timezone.utc).isoformat()
         project_data["created_at"] = now
         project_data["updated_at"] = now

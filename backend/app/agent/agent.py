@@ -43,6 +43,56 @@ from app.agent.tools.remediation import create_remediation_plan
 from app.agent.tools.verification import verify_compliance
 
 # ─────────────────────────────────────────────────────────────
+# Async ADK Tool Wrappers (keep FastAPI event loop non-blocking)
+# ─────────────────────────────────────────────────────────────
+
+async def _async_extract_requirements(requirements_document_text: str) -> dict:
+    return await asyncio.to_thread(extract_requirements, requirements_document_text)
+
+
+async def _async_analyze_documents(documents_json: str) -> dict:
+    return await asyncio.to_thread(analyze_documents, documents_json)
+
+
+async def _async_match_evidence(requirements_json: str, document_analyses_json: str) -> dict:
+    return await asyncio.to_thread(match_evidence, requirements_json, document_analyses_json)
+
+
+async def _async_detect_gaps(matches_json: str) -> dict:
+    return await asyncio.to_thread(detect_gaps, matches_json)
+
+
+async def _async_create_remediation_plan(gaps_json: str) -> dict:
+    return await asyncio.to_thread(create_remediation_plan, gaps_json)
+
+
+async def _async_verify_compliance(
+    requirements_json: str,
+    updated_document_analyses_json: str,
+    previous_gaps_json: str,
+) -> dict:
+    return await asyncio.to_thread(
+        verify_compliance,
+        requirements_json,
+        updated_document_analyses_json,
+        previous_gaps_json,
+    )
+
+
+# Preserve exact ADK tool names & docstrings while executing blocking Gemini calls off-loop.
+for _wrapper, _orig in (
+    (_async_extract_requirements, extract_requirements),
+    (_async_analyze_documents, analyze_documents),
+    (_async_match_evidence, match_evidence),
+    (_async_detect_gaps, detect_gaps),
+    (_async_create_remediation_plan, create_remediation_plan),
+    (_async_verify_compliance, verify_compliance),
+):
+    _wrapper.__name__ = _orig.__name__
+    _wrapper.__doc__ = _orig.__doc__
+
+
+# ─────────────────────────────────────────────────────────────
 # ADK Agent Definition
 # ─────────────────────────────────────────────────────────────
 
@@ -55,12 +105,12 @@ def _build_agent() -> LlmAgent:
         description="Autonomous compliance verification agent.",
         instruction=SYSTEM_PROMPT,
         tools=[
-            extract_requirements,
-            analyze_documents,
-            match_evidence,
-            detect_gaps,
-            create_remediation_plan,
-            verify_compliance,
+            _async_extract_requirements,
+            _async_analyze_documents,
+            _async_match_evidence,
+            _async_detect_gaps,
+            _async_create_remediation_plan,
+            _async_verify_compliance,
         ],
     )
 

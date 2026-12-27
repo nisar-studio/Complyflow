@@ -16,6 +16,7 @@ export default function RequirementsList({
   overrides = [], 
   projectId = null,
   onOverrideUpdated = null,
+  isAnalyzing = false,
 }) {
   const [expandedId, setExpandedId] = useState(null);
   const [selectedCitation, setSelectedCitation] = useState(null);
@@ -594,6 +595,7 @@ export default function RequirementsList({
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
               className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
             >
               <X className="w-3.5 h-3.5" />
@@ -739,6 +741,15 @@ export default function RequirementsList({
 
       {/* REQUIREMENTS LIST OR EMPTY STATE */}
       {filteredItems.length === 0 ? (
+        allItems.length === 0 && isAnalyzing ? (
+          <div className="p-10 text-center bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
+            <Clock className="w-8 h-8 text-brand-600 mx-auto animate-pulse" />
+            <h4 className="text-sm font-bold text-slate-900">Extracting Requirements...</h4>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              Compliance analysis is currently running. Requirements and evidence matches will appear here automatically once complete.
+            </p>
+          </div>
+        ) : (
         <div className="p-10 text-center bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
           <Search className="w-8 h-8 text-slate-400 mx-auto" />
           <h4 className="text-sm font-bold text-slate-900">No Matching Requirements</h4>
@@ -752,6 +763,7 @@ export default function RequirementsList({
             Clear All Filters
           </button>
         </div>
+        )
       ) : (
         <div className="space-y-3">
           {filteredItems.map((item, index) => {

@@ -10,6 +10,7 @@ Gemini for structured fact extraction across all document chunks.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from typing import List
@@ -96,18 +97,19 @@ def analyze_documents(documents_json: str) -> dict:
         A dict with key "analyses" containing a list of DocumentAnalysis objects,
         one per input document.
     """
-    client = _get_gemini_client()
+    _get_gemini_client()  # Fail fast if API key is missing before spawning threads
     model = _get_model()
 
     documents: List[dict] = json.loads(documents_json)
+    if not documents:
+        return {"analyses": []}
 
-    analyses = []
-    for doc in documents:
+    def _process_doc(doc: dict) -> dict:
         doc_name = doc.get("name", "unknown")
         doc_text = doc.get("text", "")
 
         if not doc_text.strip():
-            analyses.append({
+            return {
                 "doc_name": doc_name,
                 "doc_type": "unknown",
                 "key_facts": [],
@@ -116,14 +118,13 @@ def analyze_documents(documents_json: str) -> dict:
                 "identifiers": [],
                 "evidence_statements": [],
                 "possible_inconsistencies": [f"Document '{doc_name}' has no extractable text."],
-            })
-            continue
+            }
 
         try:
-            analysis = _analyze_single_document(client, model, doc_name, doc_text)
-            analyses.append(analysis)
+            doc_client = _get_gemini_client()
+            return _analyze_single_document(doc_client, model, doc_name, doc_text)
         except Exception as e:
-            analyses.append({
+            return {
                 "doc_name": doc_name,
                 "doc_type": "error",
                 "key_facts": [],
@@ -132,6 +133,13 @@ def analyze_documents(documents_json: str) -> dict:
                 "identifiers": [],
                 "evidence_statements": [],
                 "possible_inconsistencies": [f"Analysis failed: {str(e)}"],
-            })
+            }
+
+    max_workers = min(4, len(documents))
+    if max_workers <= 1:
+        analyses = [_process_doc(documents[0])]
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            analyses = list(executor.map(_process_doc, documents))
 
     return {"analyses": analyses}

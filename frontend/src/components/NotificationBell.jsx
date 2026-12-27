@@ -41,6 +41,15 @@ export default function NotificationBell({ projectId, className = "" }) {
     }
   }, [isOpen, fetchNotifications]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   const handleMarkRead = async (notifId) => {
     try {
       await api.markNotificationRead(notifId);
@@ -80,8 +89,10 @@ export default function NotificationBell({ projectId, className = "" }) {
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+        className="relative p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-canvas-card/80 transition-colors"
         title="Notifications"
+        aria-label="Notifications"
+        aria-expanded={isOpen}
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -94,8 +105,8 @@ export default function NotificationBell({ projectId, className = "" }) {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 w-80 max-h-96 bg-white border border-slate-200 rounded-xl shadow-elevated z-50 overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+          <div className="absolute right-0 top-full mt-2 w-80 max-h-96 bg-canvas-card border border-canvas-border rounded-xl shadow-elevated z-50 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-canvas-border/70 bg-canvas-soft">
               <h3 className="text-sm font-display font-bold text-slate-900">Notifications</h3>
               <div className="flex items-center gap-2">
                 {unreadCount > 0 && (
@@ -108,7 +119,8 @@ export default function NotificationBell({ projectId, className = "" }) {
                 )}
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="text-slate-400 hover:text-slate-700"
+                  aria-label="Close notifications"
+                  className="text-slate-500 hover:text-slate-900 p-0.5 rounded"
                 >
                   <X className="w-4 h-4" />
                 </button>

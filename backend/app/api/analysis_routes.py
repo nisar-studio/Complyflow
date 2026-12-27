@@ -13,6 +13,7 @@ Provides:
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from datetime import datetime, timezone
@@ -361,7 +362,8 @@ async def _run_analysis_task(
         try:
             proj_obj_for_name = await storage.get_project(project_id)
             proj_name = (proj_obj_for_name or {}).get("name", project_id)
-            executive_summary = generate_executive_summary(
+            executive_summary = await asyncio.to_thread(
+                generate_executive_summary,
                 verification_result=results,
                 project_name=proj_name,
             )
@@ -534,7 +536,8 @@ async def _run_verification_task(
         executive_summary = None
         try:
             proj_name = (await storage.get_project(project_id) or {}).get("name", project_id)
-            executive_summary = generate_executive_summary(
+            executive_summary = await asyncio.to_thread(
+                generate_executive_summary,
                 verification_result=result,
                 project_name=proj_name,
             )

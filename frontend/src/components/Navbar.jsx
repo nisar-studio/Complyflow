@@ -24,6 +24,7 @@ export default function Navbar({ projectRole }) {
   const searchInputRef = useRef(null);
   const searchDropdownRef = useRef(null);
   const searchTimerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
@@ -71,8 +72,11 @@ export default function Navbar({ projectRole }) {
         searchInputRef.current?.focus();
       }
       if (e.key === 'Escape') {
+        if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
         setSearchOpen(false);
         setSearchResults(null);
+        setSearchQuery('');
+        setMenuOpen(false);
         searchInputRef.current?.blur();
       }
     };
@@ -84,6 +88,9 @@ export default function Navbar({ projectRole }) {
     const handler = (e) => {
       if (searchDropdownRef.current && !searchDropdownRef.current.contains(e.target)) {
         setSearchOpen(false);
+      }
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handler);
@@ -237,11 +244,21 @@ export default function Navbar({ projectRole }) {
                   value={searchQuery}
                   onChange={handleSearchChange}
                   onFocus={handleSearchFocus}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.preventDefault();
+                      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+                      setSearchOpen(false);
+                      setSearchResults(null);
+                      setSearchQuery('');
+                      searchInputRef.current?.blur();
+                    }
+                  }}
                   placeholder="Search across projects..."
                   className="w-48 lg:w-60 pl-8 pr-3 py-1.5 text-xs bg-canvas-soft/90 border border-canvas-border rounded-lg text-slate-900 placeholder-slate-500 focus:bg-canvas-card focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
                 />
               </div>
-              {searchOpen && (
+              {searchOpen && (searchLoading || searchQuery.trim().length >= 2) && (
                 <div className="absolute right-0 mt-2 w-80 lg:w-96 rounded-xl border border-slate-200 bg-white shadow-elevated overflow-hidden z-50">
                   {renderResults()}
                 </div>
@@ -250,9 +267,11 @@ export default function Navbar({ projectRole }) {
           )}
 
           {user ? (
-            <div className="relative">
+            <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setMenuOpen((v) => !v)}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
                 className="flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-lg border border-canvas-border bg-canvas-soft/90 hover:bg-canvas-card text-sm text-slate-700 transition shadow-sm"
               >
                 <div className="w-6 h-6 rounded-full bg-brand-50 border border-brand-200 flex items-center justify-center shrink-0">

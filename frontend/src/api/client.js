@@ -6,6 +6,7 @@ const API_BASE_URL =
 
 const client = axios.create({
   baseURL: `${API_BASE_URL}/api`,
+  timeout: 30000,
   withCredentials: true,
   withXSRFToken: true,
   xsrfCookieName: 'complyflow_csrf',
