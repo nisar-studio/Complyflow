@@ -65,7 +65,7 @@ export default function Landing() {
 
           <h1 className="text-4xl sm:text-6xl font-display font-extrabold tracking-tight max-w-4xl text-slate-900 leading-[1.08]">
             From requirements to ready-to-submit.{' '}
-            <span className="bg-gradient-to-r from-brand-700 via-brand-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-brand-800 via-brand-600 to-brand-500 bg-clip-text text-transparent">
               Autonomously.
             </span>
           </h1>
@@ -146,8 +146,8 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="bg-[#0d3330] border-t border-brand-900 py-7 text-center text-xs text-teal-100/80">
-        <span className="font-semibold text-white">ComplyFlow</span> • Autonomous Compliance Verification Platform • Google ADK + Gemini + FastAPI + SQLite
+      <footer className="bg-[#072d2a] border-t border-brand-900 py-7 text-center text-xs text-[#cde0dc]">
+        <span className="font-semibold text-[#fffdf9]">ComplyFlow</span> • Autonomous Compliance Verification Platform • Google ADK + Gemini + FastAPI + SQLite
       </footer>
     </div>
   );

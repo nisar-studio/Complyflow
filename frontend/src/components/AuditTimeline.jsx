@@ -367,7 +367,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
             <span className="font-mono text-[11px] text-slate-500">Ordered newest first</span>
           </div>
 
-          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#bfd3ce]">
+          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#c7beae]">
             {filteredEvents.map((evt) => {
               const isExpanded = expandedEventIds.has(evt.event_id);
               const metaKeys = evt.metadata ? Object.keys(evt.metadata) : [];

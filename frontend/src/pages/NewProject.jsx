@@ -82,7 +82,7 @@ export default function NewProject() {
           </div>
 
           {/* Quick Demo Banner */}
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-100/80 via-teal-50/90 to-emerald-50/70 border border-brand-300/70 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#e2f0ed] via-[#eef3ec] to-[#f4ece0] border border-brand-300/80 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-brand-600" />

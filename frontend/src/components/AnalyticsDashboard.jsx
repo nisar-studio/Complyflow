@@ -15,7 +15,7 @@ function MiniBarChart({ data, maxVal }) {
             className="w-full max-w-[48px] rounded-t-md transition-all duration-300"
             style={{
               height: `${Math.max((d.value / max) * 60, 3)}px`,
-              backgroundColor: d.color || '#0f766e',
+              backgroundColor: d.color || '#0b5f59',
             }}
           />
           <span className="text-[9px] font-mono text-slate-500 truncate w-full text-center">{d.label}</span>
@@ -38,7 +38,7 @@ function ScoreTrendLine({ data }) {
         {/* Polyline */}
         <polyline
           fill="none"
-          stroke="#0f766e"
+          stroke="#0b5f59"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -54,7 +54,7 @@ function ScoreTrendLine({ data }) {
           const y = 100 - d.score;
           return (
             <g key={i}>
-              <circle cx={`${x}%`} cy={y} r="3.5" fill="#0f766e" stroke="#ffffff" strokeWidth="1.5" />
+              <circle cx={`${x}%`} cy={y} r="3.5" fill="#0b5f59" stroke="#fffdf9" strokeWidth="1.5" />
               <title>Run #{d.run_number}: {d.score}%</title>
             </g>
           );
@@ -105,7 +105,7 @@ function StatCard({ icon: Icon, label, value, sub, color = 'text-slate-900' }) {
     <div className="p-4 rounded-xl bg-canvas-card border border-canvas-border shadow-card flex items-center gap-3.5">
       {Icon && (
         <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 shrink-0">
-          <Icon className="w-5 h-5" style={{ color: isHex ? color : '#0f766e' }} />
+          <Icon className="w-5 h-5" style={{ color: isHex ? color : '#0b5f59' }} />
         </div>
       )}
       <div className="min-w-0">

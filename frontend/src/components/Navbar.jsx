@@ -181,7 +181,7 @@ export default function Navbar({ projectRole }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-canvas-border bg-[#e6efed]/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-40 border-b border-canvas-border bg-[#f1eee7]/82 backdrop-blur-lg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <Link to="/" className="flex items-center space-x-2.5 group shrink-0">
