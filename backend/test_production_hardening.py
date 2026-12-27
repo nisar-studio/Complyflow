@@ -659,7 +659,7 @@ class TestCSRFSecretEnforcement:
 
     def test_production_both_defaults_raise(self):
         """Both session and CSRF default secrets must be rejected."""
-        s = Settings(app_env="production")
+        s = Settings(_env_file=None, app_env="production")
         with pytest.raises(ValueError):
             s.validate_production_settings()
 

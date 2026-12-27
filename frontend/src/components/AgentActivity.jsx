@@ -47,11 +47,11 @@ export default function AgentActivity({ events, isLive, currentTool, agentStatus
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
                   Live SSE
                 </span>
-              ) : (
+              ) : agentStatus === 'running' ? (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono bg-amber-500/10 text-amber-400 border border-amber-500/20">
                   Polling Sync
                 </span>
-              )}
+              ) : null}
             </div>
             <p className="text-xs text-slate-400 font-mono">
               Framework: Google ADK 2.8.0 • Model: {import.meta.env.VITE_GEMINI_MODEL || 'Gemini 3.5+'}
@@ -99,8 +99,19 @@ export default function AgentActivity({ events, isLive, currentTool, agentStatus
       <div className="mt-6 space-y-3 max-h-96 overflow-y-auto pr-2">
         {events.length === 0 ? (
           <div className="py-8 text-center text-slate-500 text-sm">
-            <Loader2 className="w-6 h-6 mx-auto mb-2 animate-spin text-slate-600" />
-            Initializing ADK Agent...
+            {agentStatus === 'running' ? (
+              <>
+                <Loader2 className="w-6 h-6 mx-auto mb-2 animate-spin text-slate-600" />
+                Initializing ADK Agent...
+              </>
+            ) : agentStatus === 'error' ? (
+              <>
+                <AlertTriangle className="w-6 h-6 mx-auto mb-2 text-red-400" />
+                Agent execution failed before completing any step. Check the error banner above and click Retry.
+              </>
+            ) : (
+              'No agent activity recorded yet.'
+            )}
           </div>
         ) : (
           events.map((evt, idx) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   ShieldCheck, RefreshCw, Upload, CheckCircle2, AlertTriangle, 
@@ -47,6 +47,7 @@ export default function ProjectWorkspace() {
 
   const [errorBanner, setErrorBanner] = useState(null);
   const isAnalyzing = project?.status === 'ANALYZING';
+  const prevAnalyzingRef = useRef(false);
 
   // Live Agent Event Stream (SSE + Polling fallback)
   const { events, isLive, currentTool, agentStatus, errorMessage } = useAgentEvents(projectId, isAnalyzing);
@@ -85,13 +86,16 @@ export default function ProjectWorkspace() {
     loadProjectData();
   }, [projectId]);
 
-  // When agent finishes running, reload project results
+  // Reload project results when a live analysis/verification run finishes
   useEffect(() => {
-    if (agentStatus === 'completed') {
+    if (prevAnalyzingRef.current && agentStatus === 'completed') {
       loadProjectData();
       setActiveTab('results');
+    } else if (prevAnalyzingRef.current && agentStatus === 'error') {
+      loadProjectData();
     }
-  }, [agentStatus]);
+    prevAnalyzingRef.current = isAnalyzing;
+  }, [agentStatus, isAnalyzing]);
 
   // 1-Click Load NovaTech Remediation Docs (Insurance + DPA + Corrected Profile)
   const handleLoadDemoRemediation = async () => {
@@ -146,6 +150,21 @@ export default function ProjectWorkspace() {
     } catch (err) {
       console.error('Failed to start verification:', err);
       setErrorBanner('Verification failed to start: ' + (err.response?.data?.error?.message || err.message || err));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleRetryAnalysis = async () => {
+    setVerifying(true);
+    setErrorBanner(null);
+    try {
+      await api.startAnalysis(projectId);
+      setProject(prev => ({ ...prev, status: 'ANALYZING' }));
+      setActiveTab('activity');
+    } catch (err) {
+      console.error('Failed to retry analysis:', err);
+      setErrorBanner('Analysis failed to start: ' + (err.response?.data?.error?.message || err.message || err));
     } finally {
       setVerifying(false);
     }
@@ -260,7 +279,7 @@ export default function ProjectWorkspace() {
 
 
         {/* ERROR BANNER */}
-        {(errorBanner || errorMessage || agentStatus === 'error') && (
+        {(errorBanner || errorMessage || agentStatus === 'error' || project?.status === 'ERROR') && (
           <div className="p-4 rounded-xl bg-red-950/40 border border-red-800/60 flex items-center justify-between animate-fade-in text-xs">
             <div className="flex items-center space-x-3 text-red-300">
               <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
@@ -271,10 +290,11 @@ export default function ProjectWorkspace() {
             </div>
             <div className="flex items-center space-x-2">
               <button
-                onClick={() => handleTriggerVerification()}
-                className="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 text-white font-semibold text-xs"
+                onClick={() => (requirements.length === 0 ? handleRetryAnalysis() : handleTriggerVerification())}
+                disabled={verifying}
+                className="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs"
               >
-                Retry
+                {verifying ? 'Retrying...' : 'Retry'}
               </button>
               <button
                 onClick={() => setErrorBanner(null)}
