@@ -34,6 +34,12 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types as genai_types
 
+from app.agent.gemini_client import (
+    create_gemini_client,
+    format_transient_gemini_error,
+    get_agent_timeout_seconds,
+    get_step_timeout_seconds,
+)
 from app.agent.prompts import SYSTEM_PROMPT
 from app.agent.tools.requirements import extract_requirements
 from app.agent.tools.documents import analyze_documents
@@ -222,54 +228,70 @@ Complete all 5 steps and provide a final compliance summary."""
         tool_results: dict = {}
         current_tool: Optional[str] = None
 
+        overall_timeout = get_agent_timeout_seconds()
+        step_timeout = get_step_timeout_seconds()
+
         emit_event(_make_event(project_id, "TOOL_STARTED", "started",
                                "Reading and extracting requirements", tool="extract_requirements"))
 
-        async for event in runner.run_async(
+        event_iter = runner.run_async(
             user_id=user_id,
             session_id=session_id,
             new_message=user_content,
-        ):
-            if not hasattr(event, "content") or not event.content:
-                continue
+        ).__aiter__()
 
-            for part in event.content.parts:
-                # Tool call initiated by agent
-                if hasattr(part, "function_call") and part.function_call:
-                    fc = part.function_call
-                    current_tool = fc.name
-                    emit_event(_make_event(
-                        project_id, "TOOL_STARTED", "started",
-                        f"Executing {fc.name}...", tool=fc.name
-                    ))
+        try:
+            async with asyncio.timeout(overall_timeout):
+                while True:
+                    try:
+                        event = await asyncio.wait_for(event_iter.__anext__(), timeout=step_timeout)
+                    except StopAsyncIteration:
+                        break
 
-                # Tool result returned
-                elif hasattr(part, "function_response") and part.function_response:
-                    fr = part.function_response
-                    tool_name = fr.name
-                    response_data = dict(fr.response) if fr.response else {}
+                    if not hasattr(event, "content") or not event.content:
+                        continue
 
-                    tool_results[tool_name] = response_data
+                    for part in event.content.parts:
+                        # Tool call initiated by agent
+                        if hasattr(part, "function_call") and part.function_call:
+                            fc = part.function_call
+                            current_tool = fc.name
+                            emit_event(_make_event(
+                                project_id, "TOOL_STARTED", "started",
+                                f"Executing {fc.name}...", tool=fc.name
+                            ))
 
-                    # Emit appropriate event based on tool
-                    summaries = {
-                        "extract_requirements": f"Extracted {response_data.get('total_count', 0)} requirements",
-                        "analyze_documents": f"Analyzed {len(response_data.get('analyses', []))} documents",
-                        "match_evidence": (
-                            f"Matched evidence: {response_data.get('satisfied_count', 0)} satisfied, "
-                            f"{response_data.get('missing_count', 0)} missing, "
-                            f"{response_data.get('conflict_count', 0)} conflicts"
-                        ),
-                        "detect_gaps": f"Detected {len(response_data.get('gaps', []))} gaps",
-                        "create_remediation_plan": f"Created {response_data.get('total_tasks', 0)} remediation tasks",
-                    }
-                    summary = summaries.get(tool_name, f"{tool_name} completed")
-                    emit_event(_make_event(
-                        project_id, "TOOL_COMPLETED", "completed", summary, tool=tool_name
-                    ))
+                        # Tool result returned
+                        elif hasattr(part, "function_response") and part.function_response:
+                            fr = part.function_response
+                            tool_name = fr.name
+                            response_data = dict(fr.response) if fr.response else {}
 
-            if hasattr(event, "is_final_response") and event.is_final_response():
-                break
+                            tool_results[tool_name] = response_data
+
+                            # Emit appropriate event based on tool
+                            summaries = {
+                                "extract_requirements": f"Extracted {response_data.get('total_count', 0)} requirements",
+                                "analyze_documents": f"Analyzed {len(response_data.get('analyses', []))} documents",
+                                "match_evidence": (
+                                    f"Matched evidence: {response_data.get('satisfied_count', 0)} satisfied, "
+                                    f"{response_data.get('missing_count', 0)} missing, "
+                                    f"{response_data.get('conflict_count', 0)} conflicts"
+                                ),
+                                "detect_gaps": f"Detected {len(response_data.get('gaps', []))} gaps",
+                                "create_remediation_plan": f"Created {response_data.get('total_tasks', 0)} remediation tasks",
+                            }
+                            summary = summaries.get(tool_name, f"{tool_name} completed")
+                            emit_event(_make_event(
+                                project_id, "TOOL_COMPLETED", "completed", summary, tool=tool_name
+                            ))
+
+                    if hasattr(event, "is_final_response") and event.is_final_response():
+                        break
+        except TimeoutError as exc:
+            raise TimeoutError(
+                f"Gemini agent timed out after waiting on stage '{current_tool or 'agent_init'}'."
+            ) from exc
 
         # ── Fallback: call missing tools explicitly ───────────────────
         results = await _ensure_complete_workflow(
@@ -404,12 +426,12 @@ _SENSITIVE_PATTERNS = [
 
 
 def _sanitize_error(error_str: str) -> str:
-    """Remove sensitive data from error messages before exposing to frontend."""
+    """Remove sensitive data and format transient Gemini errors cleanly."""
     safe = error_str
     for pattern in _SENSITIVE_PATTERNS:
         if pattern.lower() in safe.lower():
-            safe = f"An internal service error occurred (contains sensitive data)."
-            break
+            return "An internal service error occurred (contains sensitive data)."
+    safe = format_transient_gemini_error(safe)
     # Truncate extremely long error messages
     if len(safe) > 500:
         safe = safe[:500] + "..."

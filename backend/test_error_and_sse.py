@@ -182,3 +182,80 @@ async def test_lifespan_syncs_env_ai_settings(monkeypatch, tmp_path):
             assert os.environ.get("GEMINI_MODEL") == "gemini-2.5-flash"
     finally:
         storage_module._storage_instance = orig_storage
+
+
+def test_gemini_http_options_bounded_timeout_and_retries(monkeypatch):
+    from app.agent.gemini_client import get_gemini_http_options
+
+    monkeypatch.delenv("GEMINI_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.delenv("GEMINI_MAX_ATTEMPTS", raising=False)
+    opts = get_gemini_http_options()
+    assert opts.timeout == 45000
+    assert opts.retry_options.attempts == 2
+    assert 503 in opts.retry_options.http_status_codes
+
+    monkeypatch.setenv("GEMINI_TIMEOUT_SECONDS", "20")
+    monkeypatch.setenv("GEMINI_MAX_ATTEMPTS", "1")
+    custom = get_gemini_http_options()
+    assert custom.timeout == 20000
+    assert custom.retry_options.attempts == 1
+
+
+def test_error_sanitization_formats_transient_gemini_errors(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash")
+
+    msg_503 = _sanitize_error("503 UNAVAILABLE. This model is currently experiencing high demand.")
+    assert "high demand" in msg_503.lower()
+    assert "503" in msg_503
+    assert "retry" in msg_503.lower()
+
+    msg_429 = _sanitize_error("429 RESOURCE_EXHAUSTED: Quota exceeded")
+    assert "429" in msg_429
+    assert "quota" in msg_429.lower()
+
+    msg_timeout = _sanitize_error("ReadTimeout: request timed out")
+    assert "timed out" in msg_timeout.lower()
+    assert "retry" in msg_timeout.lower()
+
+    # Secrets are still caught before transient formatting
+    msg_secret = _sanitize_error("503 UNAVAILABLE with key AIzaSySecretKey12345")
+    assert "AIzaSy" not in msg_secret
+    assert "sensitive data" in msg_secret.lower()
+
+
+@pytest.mark.asyncio
+async def test_adk_agent_stalled_stream_times_out_cleanly(monkeypatch):
+    import app.agent.agent as agent_module
+
+    class _HangingRunner:
+        def __init__(self, **kwargs):
+            pass
+
+        async def run_async(self, **kwargs):
+            await asyncio.sleep(5)
+            yield None
+
+    class _FakeSessionService:
+        async def create_session(self, **kwargs):
+            return None
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setattr(agent_module, "Runner", _HangingRunner)
+    monkeypatch.setattr(agent_module, "InMemorySessionService", _FakeSessionService)
+    monkeypatch.setattr(agent_module, "_build_agent", lambda: object())
+    monkeypatch.setattr(agent_module, "get_agent_timeout_seconds", lambda: 1)
+    monkeypatch.setattr(agent_module, "get_step_timeout_seconds", lambda: 1)
+
+    events = []
+    with pytest.raises(TimeoutError):
+        await agent_module.run_compliance_analysis(
+            project_id="timeout-proj",
+            requirements_text="REQ-1: Test",
+            documents=[{"name": "doc.txt", "text": "sample"}],
+            emit_event=events.append,
+        )
+
+    error_events = [e for e in events if e.get("type") == "AGENT_ERROR"]
+    assert len(error_events) == 1
+    assert "timed out" in error_events[0]["summary"].lower()
+    assert "retry" in error_events[0]["summary"].lower()

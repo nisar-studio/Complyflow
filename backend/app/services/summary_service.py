@@ -17,18 +17,17 @@ from typing import Any, Dict, Optional
 from google import genai
 from google.genai import types
 
+from app.agent.gemini_client import create_gemini_client, get_gemini_model
+
 logger = logging.getLogger(__name__)
 
 
 def _get_gemini_client() -> genai.Client:
-    api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
-    return genai.Client(api_key=api_key)
+    return create_gemini_client()
 
 
 def _get_model() -> str:
-    return os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+    return get_gemini_model()
 
 
 def _sanitize_error(error_str: str) -> str:
