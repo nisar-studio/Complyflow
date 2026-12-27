@@ -26,12 +26,14 @@ export default function RegisterPage() {
     try {
       await register(email.trim(), name.trim(), password);
       setSuccess(true);
-      setTimeout(() => navigate('/login'), 1800);
+      navigate('/dashboard');
     } catch (err) {
       const msg =
         err?.response?.data?.error?.message ||
         err?.response?.data?.detail ||
-        'Registration failed. Please try again.';
+        (!err?.response
+          ? 'Unable to reach the server. Please verify the backend is running and try again.'
+          : 'Registration failed. Please try again.');
       setError(msg);
     } finally {
       setLoading(false);
@@ -64,7 +66,7 @@ export default function RegisterPage() {
         {success && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Account created! Redirecting to login…</span>
+            <span>Account created! Redirecting to dashboard…</span>
           </div>
         )}
 

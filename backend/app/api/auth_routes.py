@@ -272,11 +272,14 @@ async def bootstrap_admin():
         )
 
     storage = get_storage()
-    count = await storage.count_users()
-    if count > 0:
+    # Ignore the seeded development placeholder user (demo-user), which has an
+    # unusable password hash and cannot be used to sign in.
+    users = await storage.list_users()
+    real_users = [u for u in users if u.get("user_id") != "demo-user"]
+    if len(real_users) > 0:
         return {
             "message": "Bootstrap skipped — users already exist.",
-            "users_count": count,
+            "users_count": len(real_users),
         }
     admin = await ensure_bootstrap_admin(storage)
     return {

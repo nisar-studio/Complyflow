@@ -326,6 +326,45 @@ class TestBootstrapSecurity:
         data = r.json()
         assert "message" in data
 
+    def test_bootstrap_ignores_demo_user_and_allows_login(self, tmp_path):
+        """Bootstrap creates a loginable admin when only the seeded demo-user exists."""
+        import app.services.storage as storage_module
+        from app.services.rate_limiter import reset_login_rate_limiter
+
+        db_path = str(tmp_path / "fresh_bootstrap.db")
+        orig = storage_module._storage_instance
+        storage_module._storage_instance = SQLiteStorageService(db_path=db_path)
+        reset_login_rate_limiter()
+        try:
+            client = TestClient(app, raise_server_exceptions=True)
+
+            # First call succeeds even though demo-user placeholder is seeded
+            r1 = client.post("/api/auth/bootstrap")
+            assert r1.status_code == 200
+            data1 = r1.json()
+            assert data1["message"] == "Bootstrap admin created."
+            assert data1["admin"]["email"] == "admin@complyflow.local"
+
+            # Created bootstrap admin can log in and call /api/auth/me
+            login_res = client.post(
+                "/api/auth/login",
+                json={"email": "admin@complyflow.local", "password": "Admin@ComplyFlow123!"},
+            )
+            assert login_res.status_code == 200
+            assert login_res.json()["user"]["email"] == "admin@complyflow.local"
+            me_res = client.get("/api/auth/me")
+            assert me_res.status_code == 200
+
+            # Second call is skipped now that a real user exists
+            r2 = client.post("/api/auth/bootstrap")
+            assert r2.status_code == 200
+            data2 = r2.json()
+            assert "skipped" in data2["message"].lower()
+            assert data2["users_count"] == 1
+        finally:
+            storage_module._storage_instance = orig
+            reset_login_rate_limiter()
+
     def test_production_bootstrap_returns_403(self):
         """Bootstrap is rejected in production mode."""
         from unittest.mock import patch

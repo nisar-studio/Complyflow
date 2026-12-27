@@ -32,12 +32,14 @@ export function useAgentEvents(projectId, isAnalyzing) {
       }
     }).catch(err => console.error('Failed to load initial events:', err));
 
-    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+    const apiBaseUrl =
+      import.meta.env.VITE_API_BASE_URL ||
+      (import.meta.env.DEV ? '' : 'http://localhost:8000');
     const sseUrl = `${apiBaseUrl}/api/projects/${projectId}/events/stream`;
 
     function connectSSE() {
       try {
-        const es = new EventSource(sseUrl);
+        const es = new EventSource(sseUrl, { withCredentials: true });
         eventSourceRef.current = es;
 
         es.onopen = () => {

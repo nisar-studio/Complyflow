@@ -24,7 +24,9 @@ export default function LoginPage() {
       const msg =
         err?.response?.data?.error?.message ||
         err?.response?.data?.detail ||
-        'Invalid credentials. Please try again.';
+        (!err?.response
+          ? 'Unable to reach the server. Please verify the backend is running and try again.'
+          : 'Invalid credentials. Please try again.');
       setError(msg);
     } finally {
       setLoading(false);
