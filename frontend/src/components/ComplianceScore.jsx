@@ -16,7 +16,7 @@ export default function ComplianceScore({
   const isReady = overallStatus === 'READY' || displayScore === 100;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+    <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6">
         {/* Gauge / Score Badge */}
         <div className="flex items-center space-x-6">

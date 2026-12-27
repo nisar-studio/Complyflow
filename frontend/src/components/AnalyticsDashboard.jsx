@@ -102,7 +102,7 @@ function StatusRing({ segments, size = 64 }) {
 function StatCard({ icon: Icon, label, value, sub, color = 'text-slate-900' }) {
   const isHex = typeof color === 'string' && color.startsWith('#');
   return (
-    <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-card flex items-center gap-3.5">
+    <div className="p-4 rounded-xl bg-canvas-card border border-canvas-border shadow-card flex items-center gap-3.5">
       {Icon && (
         <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 shrink-0">
           <Icon className="w-5 h-5" style={{ color: isHex ? color : '#0f766e' }} />
@@ -157,7 +157,7 @@ export default function AnalyticsDashboard({ projectId }) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12 bg-white border border-slate-200 rounded-2xl shadow-card">
+      <div className="flex items-center justify-center py-12 bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         <div className="w-6 h-6 border-2 border-brand-200 border-t-brand-600 rounded-full animate-spin" />
       </div>
     );
@@ -245,7 +245,7 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Score Trend */}
       {score_trend && score_trend.length > 0 && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-brand-600" />
             Compliance Score Trend
@@ -264,7 +264,7 @@ export default function AnalyticsDashboard({ projectId }) {
       {/* Two-column: Requirements + Issues */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Requirement Status */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3">Requirement Status</h4>
           <MiniBarChart data={reqChartData} />
           <Legend items={reqChartData.map(d => ({ color: d.color, label: d.label, value: d.value }))} />
@@ -276,7 +276,7 @@ export default function AnalyticsDashboard({ projectId }) {
         </div>
 
         {/* Issue Severity */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3">Issue Severity Distribution</h4>
           <MiniBarChart data={issueChartData} />
           <Legend items={issueChartData.map(d => ({ color: d.color, label: d.label, value: d.value }))} />
@@ -298,7 +298,7 @@ export default function AnalyticsDashboard({ projectId }) {
       {/* Two-column: Tasks + Audit */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Task Status */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
             <Clock className="w-4 h-4 text-brand-600" />
             Remediation Tasks
@@ -318,7 +318,7 @@ export default function AnalyticsDashboard({ projectId }) {
         </div>
 
         {/* Audit Activity */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-brand-600" />
             Audit Activity
@@ -365,7 +365,7 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Remediation Effectiveness */}
       {remediation_effectiveness && remediation_effectiveness.total_runs > 0 && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3">Remediation Effectiveness</h4>
           <div className="grid grid-cols-3 gap-3 mb-3">
             <div className="text-center p-3 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -434,7 +434,7 @@ export default function AnalyticsDashboard({ projectId }) {
 
       {/* Framework Coverage */}
       {framework_coverage?.framework_name && (
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+        <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
           <h4 className="text-sm font-bold text-slate-900 mb-3">Framework Coverage</h4>
           <div className="flex flex-wrap items-center gap-4">
             <div>

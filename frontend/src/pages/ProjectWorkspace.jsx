@@ -159,7 +159,7 @@ export default function ProjectWorkspace() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      <div className="min-h-screen cf-app-bg text-slate-900 flex flex-col">
         <Navbar projectRole={projectRole} />
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
@@ -212,7 +212,7 @@ export default function ProjectWorkspace() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         {/* Workspace Header Card */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-card overflow-hidden">
+        <div className="bg-canvas-card border border-canvas-border rounded-2xl shadow-card overflow-hidden">
           <div className="p-5 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center space-x-3.5 min-w-0">
               <button
@@ -278,7 +278,7 @@ export default function ProjectWorkspace() {
           </div>
 
           {/* Sleek Single-Line Underline Tab Bar */}
-          <div className="px-4 sm:px-6 border-t border-slate-100 bg-slate-50/50 overflow-x-auto no-scrollbar">
+          <div className="px-4 sm:px-6 border-t border-canvas-border/70 bg-canvas-soft/80 overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-1 min-w-max">
               {tabs.map(({ id, label, icon: Icon }) => {
                 const isActive = activeTab === id;

@@ -44,7 +44,7 @@ export default function LoginPage() {
         </span>
       </Link>
 
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-elevated">
+      <div className="w-full max-w-md bg-canvas-card border border-canvas-border rounded-2xl p-8 shadow-elevated">
         <h1 className="text-xl font-display font-bold text-slate-900 mb-1">Sign in to your account</h1>
         <p className="text-sm text-slate-500 mb-6">
           Don't have an account?{' '}

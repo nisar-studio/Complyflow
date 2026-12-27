@@ -5,9 +5,10 @@
 @layer base {
   :root {
     color-scheme: light;
-    --cf-canvas: #f8fafc;
-    --cf-surface: #ffffff;
-    --cf-border: #e2e8f0;
+    --cf-canvas: #e6efed;
+    --cf-canvas-app: #e9f1ef;
+    --cf-surface: #fcfefd;
+    --cf-border: #c9dad6;
     --cf-accent: #0f766e;
   }
 
@@ -17,7 +18,7 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased;
+    @apply bg-canvas text-slate-900 font-sans antialiased;
     min-height: 100vh;
   }
 
@@ -33,15 +34,28 @@
 }
 
 @layer utilities {
+  /* Hero & auth ambient canvas — soft sage-eucalyptus with gentle teal/sand glow and dot grid */
   .cf-backdrop {
-    background-color: #f8fafc;
+    background-color: #e6efed;
     background-image:
-      radial-gradient(60rem 36rem at 85% -10%, rgba(15, 118, 110, 0.08), transparent 60%),
-      radial-gradient(48rem 28rem at 10% 0%, rgba(14, 165, 233, 0.06), transparent 60%);
+      radial-gradient(64rem 38rem at 88% -12%, rgba(15, 118, 110, 0.16), transparent 62%),
+      radial-gradient(50rem 32rem at 8% -4%, rgba(20, 184, 166, 0.12), transparent 60%),
+      radial-gradient(46rem 28rem at 52% 48%, rgba(217, 179, 130, 0.09), transparent 65%),
+      radial-gradient(rgba(15, 61, 58, 0.065) 1px, transparent 1px);
+    background-size: auto, auto, auto, 28px 28px;
+  }
+
+  /* Authenticated workspace canvas — calm eucalyptus-mist tint for effortless card depth */
+  .cf-app-bg {
+    background-color: #e9f1ef;
+    background-image:
+      radial-gradient(58rem 30rem at 92% 0%, rgba(15, 118, 110, 0.10), transparent 60%),
+      radial-gradient(46rem 26rem at 4% 0%, rgba(45, 212, 191, 0.08), transparent 60%);
+    background-attachment: fixed;
   }
 
   .cf-surface {
-    @apply bg-white border border-slate-200/90 shadow-card;
+    @apply bg-canvas-card border border-canvas-border shadow-card;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -56,7 +70,7 @@
 /* Standards-based scrollbar styling */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: #9dbab4 transparent;
 }
 
 /* WebKit scrollbar refinement */
@@ -70,12 +84,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #9dbab4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #6f9990;
 }
 
 @media (prefers-reduced-motion: reduce) {

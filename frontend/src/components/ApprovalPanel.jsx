@@ -138,7 +138,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
 
   if (loading) {
     return (
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-card flex items-center justify-center space-x-3">
+      <div className="p-6 rounded-2xl bg-canvas-card border border-canvas-border shadow-card flex items-center justify-center space-x-3">
         <Loader2 className="w-5 h-5 animate-spin text-brand-600" />
         <span className="text-sm text-slate-600">Loading approval status...</span>
       </div>
@@ -163,7 +163,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
   return (
     <div className="space-y-4">
       {/* Current Approval Status */}
-      <div className={`p-5 rounded-2xl border shadow-card ${hasApproval && STATUS_CONFIG[status] ? STATUS_CONFIG[status].bg : 'bg-white border-slate-200'}`}>
+      <div className={`p-5 rounded-2xl border shadow-card ${hasApproval && STATUS_CONFIG[status] ? STATUS_CONFIG[status].bg : 'bg-canvas-card border-canvas-border'}`}>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-2.5">
             <div className="p-1.5 rounded-lg bg-white/80 border border-slate-200">
@@ -344,7 +344,7 @@ export default function ApprovalPanel({ projectId, projectRole, currentUser }) {
 
       {/* History Panel */}
       {showHistory && history && (
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-card space-y-3">
+        <div className="p-4 rounded-2xl bg-canvas-card border border-canvas-border shadow-card space-y-3">
           <h4 className="text-xs font-bold text-slate-900">Decision History</h4>
           {history.decisions && history.decisions.length > 0 ? (
             <div className="space-y-2">

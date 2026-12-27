@@ -79,7 +79,7 @@ export default function VerificationHistory({ projectId, onSelectRun }) {
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-slate-500 font-mono text-xs animate-pulse bg-white border border-slate-200 rounded-2xl shadow-card">
+      <div className="p-8 text-center text-slate-500 font-mono text-xs animate-pulse bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         Loading verification history...
       </div>
     );
@@ -87,7 +87,7 @@ export default function VerificationHistory({ projectId, onSelectRun }) {
 
   if (runs.length === 0) {
     return (
-      <div className="p-10 text-center bg-white border border-slate-200 rounded-2xl shadow-card">
+      <div className="p-10 text-center bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         <History className="w-8 h-8 text-slate-400 mx-auto mb-2" />
         <h4 className="text-sm font-bold text-slate-900">No Verification Runs Yet</h4>
         <p className="text-xs text-slate-500 mt-1">
@@ -103,7 +103,7 @@ export default function VerificationHistory({ projectId, onSelectRun }) {
     <div className="space-y-6">
       {/* 1. BEFORE → AFTER COMPARATIVE DELTA CARD (When 2+ runs exist) */}
       {delta && (
-        <div className="p-6 bg-white border border-brand-200 rounded-2xl shadow-card space-y-4">
+        <div className="p-6 bg-canvas-card border border-brand-300/70 rounded-2xl shadow-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center space-x-2">
               <Sparkles className="w-4 h-4 text-brand-600" />
@@ -205,7 +205,7 @@ export default function VerificationHistory({ projectId, onSelectRun }) {
       )}
 
       {/* 2. IMMUTABLE RUNS TIMELINE & REPORT EXPORT CONTROLS */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card space-y-6">
+      <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
             <div className="flex items-center space-x-2">

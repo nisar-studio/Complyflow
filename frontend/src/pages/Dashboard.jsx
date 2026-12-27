@@ -79,7 +79,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen cf-app-bg text-slate-900 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
@@ -93,7 +93,7 @@ export default function Dashboard() {
           <div className="flex items-center space-x-2.5">
             <button
               onClick={fetchPortfolio}
-              className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-colors"
+              className="p-2.5 rounded-xl bg-canvas-card border border-canvas-border text-slate-600 hover:text-slate-900 hover:bg-white shadow-sm transition-colors"
               title="Refresh portfolio"
             >
               <RefreshCw className="w-4 h-4" />
@@ -121,7 +121,7 @@ export default function Dashboard() {
             <p className="text-sm">Loading portfolio analytics...</p>
           </div>
         ) : totalChecks === 0 ? (
-          <div className="py-20 px-6 text-center bg-white border border-slate-200 rounded-2xl shadow-card">
+          <div className="py-20 px-6 text-center bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
             <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-brand-50 border border-brand-200/70 flex items-center justify-center">
               <FileCheck className="w-7 h-7 text-brand-600" />
             </div>
@@ -139,7 +139,7 @@ export default function Dashboard() {
           <>
             {/* Portfolio Metrics Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+              <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Checks</span>
                   <div className="w-9 h-9 rounded-xl bg-brand-50 border border-brand-200/70 flex items-center justify-center">
@@ -149,7 +149,7 @@ export default function Dashboard() {
                 <div className="mt-3 text-3xl font-display font-bold font-mono text-slate-900">{totalChecks}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+              <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ready to Submit</span>
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center">
@@ -159,7 +159,7 @@ export default function Dashboard() {
                 <div className="mt-3 text-3xl font-display font-bold font-mono text-emerald-600">{readyChecks}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+              <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Needs Action</span>
                   <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center">
@@ -169,7 +169,7 @@ export default function Dashboard() {
                 <div className="mt-3 text-3xl font-display font-bold font-mono text-amber-600">{actionNeeded}</div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-card">
+              <div className="p-5 rounded-2xl bg-canvas-card border border-canvas-border shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Average Compliance</span>
                   <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-mono font-bold text-slate-600">
@@ -182,7 +182,7 @@ export default function Dashboard() {
 
             {/* Two-column layout: Score Trend + Overdue Tasks */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+              <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
                   <TrendingUp className="w-4 h-4 text-brand-600" />
                   <h3 className="text-sm font-display font-bold text-slate-900">Compliance Trend (6 Months)</h3>
@@ -214,7 +214,7 @@ export default function Dashboard() {
                 )}
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+              <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
                   <Clock className="w-4 h-4 text-red-600" />
                   <h3 className="text-sm font-display font-bold text-slate-900">Overdue Tasks</h3>
@@ -260,7 +260,7 @@ export default function Dashboard() {
 
             {/* Two-column: Recent Activity + Top Risks */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+              <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
                   <Activity className="w-4 h-4 text-brand-600" />
                   <h3 className="text-sm font-display font-bold text-slate-900">Recent Activity</h3>
@@ -293,7 +293,7 @@ export default function Dashboard() {
                 )}
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+              <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
                 <div className="flex items-center gap-2 mb-4">
                   <Shield className="w-4 h-4 text-amber-600" />
                   <h3 className="text-sm font-display font-bold text-slate-900">Top Risks</h3>
@@ -332,7 +332,7 @@ export default function Dashboard() {
             </div>
 
             {/* All Projects List */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+            <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
               <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
                 <h3 className="text-lg font-display font-bold text-slate-900">All Compliance Checks</h3>
                 <span className="text-xs font-mono font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">{totalChecks} total</span>

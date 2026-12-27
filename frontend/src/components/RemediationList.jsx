@@ -183,7 +183,7 @@ export default function RemediationList({ tasks = [], projectId, requirements = 
   }, [tasks]);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card space-y-6">
+    <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card space-y-6">
       {/* TASK STATUS FEEDBACK */}
       {taskSuccess && (
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center space-x-2 text-xs text-emerald-800">

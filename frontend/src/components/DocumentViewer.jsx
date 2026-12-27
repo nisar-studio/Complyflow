@@ -198,7 +198,7 @@ export default function DocumentViewer({
 
   if (loading) {
     return (
-      <div className="p-8 text-center text-slate-500 font-mono text-xs animate-pulse bg-white border border-slate-200 rounded-2xl shadow-card">
+      <div className="p-8 text-center text-slate-500 font-mono text-xs animate-pulse bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         Loading document library and evidence provenance...
       </div>
     );
@@ -206,7 +206,7 @@ export default function DocumentViewer({
 
   if (documents.length === 0) {
     return (
-      <div className="p-10 text-center bg-white border border-slate-200 rounded-2xl shadow-card">
+      <div className="p-10 text-center bg-canvas-card border border-canvas-border rounded-2xl shadow-card">
         <FileText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
         <h4 className="text-sm font-bold text-slate-900">No Documents Uploaded</h4>
         <p className="text-xs text-slate-500 mt-1">
@@ -250,7 +250,7 @@ export default function DocumentViewer({
       )}
 
       {/* METRICS & SUMMARY BAR */}
-      <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-mono bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-mono bg-canvas-card px-4 py-3 rounded-xl border border-canvas-border shadow-sm">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
           <span><b className="text-slate-900">{docCounts.total}</b> Total Files</span>
           <span className="text-slate-300">·</span>
@@ -367,7 +367,7 @@ export default function DocumentViewer({
                   className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-brand-50/70 border-brand-400 shadow-sm ring-1 ring-brand-500/20'
-                      : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
+                      : 'bg-canvas-card border-canvas-border hover:border-brand-300 shadow-sm'
                   }`}
                 >
                   <div className="flex items-start justify-between">
@@ -459,7 +459,7 @@ export default function DocumentViewer({
         </div>
 
         {/* RIGHT COLUMN: DOCUMENT CHUNK & EVIDENCE VIEWER (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-card space-y-4">
+        <div className="lg:col-span-8 bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card space-y-4">
           {loadingDoc ? (
             <div className="p-12 text-center text-slate-500 font-mono text-xs animate-pulse">
               Extracting structured chunks and verified citations...

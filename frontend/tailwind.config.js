@@ -26,6 +26,15 @@ export default {
           900: '#0f3d3a',
           950: '#072422',
         },
+        // Warm sage-eucalyptus neutral canvas tokens paired with Deep Ocean Teal
+        canvas: {
+          DEFAULT: '#e6efed',
+          app: '#e9f1ef',
+          soft: '#f2f7f6',
+          deep: '#dce8e5',
+          card: '#fcfefd',
+          border: '#c9dad6',
+        },
         // Status colors
         ready: '#059669',
         action: '#d97706',
@@ -33,9 +42,9 @@ export default {
         conflict: '#7c3aed',
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
-        'card-hover': '0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 24px -6px rgba(15, 23, 42, 0.06)',
-        elevated: '0 12px 32px -4px rgba(15, 23, 42, 0.1), 0 4px 8px -2px rgba(15, 23, 42, 0.04)',
+        card: '0 1px 2px rgba(15, 61, 58, 0.05), 0 6px 16px -4px rgba(15, 61, 58, 0.06)',
+        'card-hover': '0 4px 14px -2px rgba(15, 61, 58, 0.08), 0 14px 28px -8px rgba(15, 61, 58, 0.09)',
+        elevated: '0 16px 38px -8px rgba(15, 61, 58, 0.14), 0 4px 12px -2px rgba(15, 61, 58, 0.05)',
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

@@ -24,7 +24,7 @@ const TOOL_NAMES = {
 
 export default function AgentActivity({ events, isLive, currentTool, agentStatus }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card">
+    <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card">
       {/* Header */}
       <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div className="flex items-center space-x-3.5">

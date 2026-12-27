@@ -485,7 +485,7 @@ export default function RequirementsList({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-card space-y-5">
+    <div className="bg-canvas-card border border-canvas-border rounded-2xl p-6 shadow-card space-y-5">
       {/* HEADER & PROVENANCE BADGE */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div>

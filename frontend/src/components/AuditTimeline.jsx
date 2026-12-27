@@ -221,7 +221,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-card space-y-4">
+      <div className="p-6 rounded-2xl bg-canvas-card border border-canvas-border shadow-card space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-700">
@@ -367,7 +367,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
             <span className="font-mono text-[11px] text-slate-500">Ordered newest first</span>
           </div>
 
-          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
+          <div className="relative pl-7 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#bfd3ce]">
             {filteredEvents.map((evt) => {
               const isExpanded = expandedEventIds.has(evt.event_id);
               const metaKeys = evt.metadata ? Object.keys(evt.metadata) : [];
@@ -376,7 +376,7 @@ export default function AuditTimeline({ projectId, onNavigateTab }) {
               return (
                 <div
                   key={evt.event_id}
-                  className="relative group bg-white hover:border-slate-300 border border-slate-200 rounded-2xl p-4 transition-all shadow-card hover:shadow-card-hover"
+                  className="relative group bg-canvas-card hover:border-brand-300 border border-canvas-border rounded-2xl p-4 transition-all shadow-card hover:shadow-card-hover"
                 >
                   {/* Timeline node icon */}
                   <div className="absolute -left-[30px] top-4 w-7 h-7 rounded-full bg-white border border-slate-300 flex items-center justify-center shadow-sm">

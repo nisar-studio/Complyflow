@@ -70,7 +70,7 @@ export default function NewProject() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen cf-app-bg text-slate-900 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -82,7 +82,7 @@ export default function NewProject() {
           </div>
 
           {/* Quick Demo Banner */}
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-50 via-teal-50/70 to-sky-50/60 border border-brand-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
+          <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-100/80 via-teal-50/90 to-emerald-50/70 border border-brand-300/70 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-card">
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-brand-600" />
@@ -116,7 +116,7 @@ export default function NewProject() {
           )}
 
           {/* Custom Upload Form */}
-          <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 space-y-6 shadow-card">
+          <form onSubmit={handleSubmit} className="bg-canvas-card border border-canvas-border rounded-2xl p-6 sm:p-7 space-y-6 shadow-card">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-2">
                 Project Name
